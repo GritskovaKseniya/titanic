@@ -322,7 +322,7 @@ export const defaultEpisodes: Episode[] = [
       it: 'Un uomo d\'affari tedesco-americano, comproprietario dei grandi magazzini Macy\'s, e sua moglie, cofondatrice della Straus Foundation — sposati da oltre quarant\'anni. Nel 1912 salirono a bordo del Titanic a Southampton in prima classe, di ritorno a New York dopo una vacanza in Europa.',
     },
     vimeoId: '',
-    posterUrl: '',
+    posterUrl: 'posters/10-isidor-and-ida-straus.jpg',
   },
 ];
 
