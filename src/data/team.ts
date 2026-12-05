@@ -18,7 +18,7 @@ export interface TeamMember {
 // AI filmmakers are kept alphabetical by last name.
 export const defaultTeam: TeamMember[] = [
   { id: 'producer', roleKey: 'producer', name: 'Tata Feodoridi', order: 0 },
-  { id: 'director', roleKey: 'director', name: 'Konstantin Frolov', order: 1 },
+  { id: 'director', roleKey: 'director', name: 'Konstantin Frolov', order: 1, photoUrl: 'team/konstantin-frolov.webp' },
   { id: 'editor', roleKey: 'editor', name: 'Anastasia Arsentieva', order: 2 },
   { id: 'ai-filmmaker-1', roleKey: 'aiFilmmaker', name: 'Volha Chyzh', order: 3, photoUrl: 'team/volha-chyzh.webp' },
   { id: 'ai-filmmaker-2', roleKey: 'aiFilmmaker', name: 'Maria Ermolina', order: 4 },
