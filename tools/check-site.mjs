@@ -56,7 +56,9 @@ for (const theme of themes) {
     // clear of the content column), averaged across the strip so the photo's
     // own texture (waterline, glints) doesn't count:
     // - no step in color at the hero's bottom edge (where a section would
-    //   end in a line);
+    //   end in a line): the change across the edge may not stand out from
+    //   the changes just above and below it — the photo's own texture
+    //   (glints, the wake) changes gradually everywhere, a cut-off doesn't;
     // - the photo has fully faded before its own bottom edge, so that edge
     //   can't show;
     // - 220px below the hero there's only the flat page background.
@@ -69,9 +71,9 @@ for (const theme of themes) {
       bottom: document.getElementById('top').getBoundingClientRect().bottom,
       photoBottom: document.querySelector('#top img').getBoundingClientRect().bottom,
     }));
-    const top = Math.floor(bottom) - 4;
+    const top = Math.floor(bottom) - 16; // 16 rows above the edge for comparison
     for (const x of [2, width - 14]) {
-      const { w, h, px } = await rgba(await page.screenshot({ clip: { x, y: top, width: 12, height: 228 } }));
+      const { w, h, px } = await rgba(await page.screenshot({ clip: { x, y: top, width: 12, height: 240 } }));
       const row = (y) => [0, 1, 2].map((ch) => {
         let sum = 0;
         for (let i = 0; i < w; i++) sum += px[(y * w + i) * 4 + ch];
@@ -83,17 +85,18 @@ for (const theme of themes) {
         const rs = Array.from({ length: to - from }, (_, i) => row(from + i));
         return [0, 1, 2].map((ch) => Math.round(rs.reduce((sum, r) => sum + r[ch], 0) / rs.length));
       };
-      const [above, below] = [band(0, 4), band(4, 8)]; // 4 rows each side of the edge (clip starts 4px above it)
-      // The right strip is over the photo itself (water glints right at the
-      // edge on some widths), so it gets more room than the plain left one;
-      // an actual line there — photo cut off by an opaque section — jumps by
-      // 20+, far past either.
-      if (differs(above, below, x < width / 2 ? 4 : 8)) fail('seam', `${tag} x=${x}: line at the hero's bottom edge, rgb(${above}) → rgb(${below})`);
+      const gap = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+      const step = (k) => gap(band(k - 4, k), band(k, k + 4)); // change across row k, 4-row bands
+      const atEdge = step(16);
+      const around = Math.max(step(8), step(12), step(20), step(24));
+      // ≥12: a glint ending right at the edge can stand out locally by ~10;
+      // a cut-off photo (episodes made opaque) jumps by 17–21 at 768–1920.
+      if (atEdge > around * 2 + 4 && atEdge >= 12) fail('seam', `${tag} x=${x}: line at the hero's bottom edge, color jumps by ${atEdge} there vs ≤${around} just around it`);
       const edge = Math.round(photoBottom) - 2 - top;
       if (edge > 0 && edge < h && differs(row(edge), bg, 2)) fail('seam', `${tag} x=${x}: photo not faded out at its bottom edge, rgb(${row(edge)}) vs rgb(${bg})`);
       for (let y = h - 40; y < h; y++) {
         if (differs(row(y), bg, 2)) {
-          fail('seam', `${tag} x=${x}: photo still visible ${y - 4}px below the hero, rgb(${row(y)}) vs rgb(${bg})`);
+          fail('seam', `${tag} x=${x}: photo still visible ${y - 16}px below the hero, rgb(${row(y)}) vs rgb(${bg})`);
           break;
         }
       }

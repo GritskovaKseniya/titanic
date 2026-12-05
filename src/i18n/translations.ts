@@ -82,7 +82,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: Ship of Legends',
       pitch:
-        "Ten passengers. Ten lives forever changed in a single night.\nTheir paths cross on the Titanic, that carries ambition, desperation and hope.\nFollow each from the dreams that carried them onboard to the choices that shaped what came next.",
+        "Ten passengers. Ten lives forever changed in a single night.\nTheir paths cross on the Titanic, which carries ambition, desperation and hope.\nFollow each of them from the dreams that brought them on board to the choices that shaped what came next.",
       cta: 'Watch Trailer',
       subline: 'archive · reconstruction · memory',
       jumpLabel: 'Choose an episode',
