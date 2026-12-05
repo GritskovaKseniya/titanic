@@ -19,18 +19,39 @@ export const TeamCard: React.FC<{
       }`}
       style={{ transitionDelay: visible ? `${delayMs}ms` : '0ms' }}
     >
-      {member.photoUrl && (
-        <div className="overflow-hidden border-b hairline">
+      {/* Portraits are shot 3:4 and shown whole at that ratio; members
+          without one yet get a same-sized dark panel with their initials, so
+          every card in a row lines up instead of some collapsing to text. */}
+      <div className="relative aspect-[3/4] overflow-hidden border-b hairline">
+        {member.photoUrl ? (
           <img
             src={resolveImageSrc(member.photoUrl)}
             alt=""
-            className="w-full aspect-square object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
           />
-        </div>
-      )}
-      <div className="min-w-0 p-6">
-        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-ash">{roleLabel}</span>
-        <h3 className="text-lg font-heading font-semibold text-bone mt-2">{member.name}</h3>
+        ) : (
+          <div
+            className="absolute inset-0 flex items-center justify-center"
+            style={{
+              background:
+                'linear-gradient(150deg, rgb(var(--color-dark-tertiary)) 0%, rgb(var(--color-dark-sec)) 55%, rgb(var(--color-dark)) 100%)',
+            }}
+            aria-hidden="true"
+          >
+            <span className="font-heading font-semibold uppercase text-4xl sm:text-5xl tracking-wide text-accent/40">
+              {member.name
+                .split(/\s+/)
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join('')}
+            </span>
+          </div>
+        )}
+      </div>
+      <div className="min-w-0 p-4 sm:p-6">
+        <span className="block font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-ash">{roleLabel}</span>
+        <h3 className="text-base sm:text-lg font-heading font-semibold text-bone mt-2 break-words">{member.name}</h3>
         {member.social && (
           <a
             href={member.social.url}
