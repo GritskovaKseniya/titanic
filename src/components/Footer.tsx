@@ -11,8 +11,8 @@ const SOCIAL_ICON: Record<string, React.ElementType> = {
 
 // The studio behind the series, and its other sites — same strip as at the
 // foot of One Two Film's own pages.
+const STUDIO_URL = 'https://onetwofilm.online/en';
 const STUDIO_LINKS = [
-  { label: 'Academy', url: 'https://onetwofilm.online/en' },
   { label: 'CutPilot', url: 'https://onetwofilm.online/en/cutpilot' },
   { label: 'Blog', url: 'https://onetwofilm.online/en/blog' },
 ];
@@ -59,7 +59,7 @@ export const Footer: React.FC = () => {
         <div className="border-t hairline mt-8 pt-8">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
             <a
-              href={STUDIO_LINKS[0].url}
+              href={STUDIO_URL}
               target="_blank"
               rel="noopener"
               className="font-heading font-semibold uppercase text-bone text-lg tracking-[0.35em] hover:text-accent transition-colors"
