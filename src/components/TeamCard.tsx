@@ -39,7 +39,7 @@ export const TeamCard: React.FC<{
             }}
             aria-hidden="true"
           >
-            <span className="font-heading font-semibold uppercase text-4xl sm:text-5xl tracking-wide text-accent/40">
+            <span className="font-heading font-semibold uppercase text-5xl tracking-wide text-accent/40">
               {member.name
                 .split(/\s+/)
                 .map((part) => part[0])
@@ -49,9 +49,9 @@ export const TeamCard: React.FC<{
           </div>
         )}
       </div>
-      <div className="min-w-0 p-4 sm:p-6">
-        <span className="block font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.1em] text-ash">{roleLabel}</span>
-        <h3 className="text-base sm:text-lg font-heading font-semibold text-bone mt-2 break-words">{member.name}</h3>
+      <div className="min-w-0 p-6 sm:p-4 md:p-5 lg:p-6">
+        <span className="block font-mono text-[11px] uppercase tracking-[0.1em] text-ash">{roleLabel}</span>
+        <h3 className="text-lg font-heading font-semibold text-bone mt-2 break-words">{member.name}</h3>
         {member.social && (
           <a
             href={member.social.url}
