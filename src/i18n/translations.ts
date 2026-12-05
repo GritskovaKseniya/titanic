@@ -61,7 +61,7 @@ export interface TranslationsShape {
   };
   about: { label: string; heading: string; paragraph1: string; paragraph2: string };
   details: { label: string; heading: string; description: string };
-  footer: { tagline: string; rights: string; contact: string };
+  footer: { tagline: string; rights: string; contact: string; producedBy: string };
 }
 
 export const translations: Record<Language, TranslationsShape> = {
@@ -131,6 +131,7 @@ export const translations: Record<Language, TranslationsShape> = {
       tagline: 'A documentary series about the Titanic: archive and AI reconstruction.',
       rights: 'All rights reserved.',
       contact: 'Get in touch',
+      producedBy: 'Produced by',
     },
   },
   ru: {
@@ -199,6 +200,7 @@ export const translations: Record<Language, TranslationsShape> = {
       tagline: 'Документальный сериал о «Титанике»: архив и ИИ-реконструкция.',
       rights: 'Все права защищены.',
       contact: 'Написать нам',
+      producedBy: 'Производство',
     },
   },
   fr: {
@@ -267,6 +269,7 @@ export const translations: Record<Language, TranslationsShape> = {
       tagline: 'Une série documentaire sur le Titanic : archives et reconstitution par IA.',
       rights: 'Tous droits réservés.',
       contact: 'Nous contacter',
+      producedBy: 'Production',
     },
   },
   es: {
@@ -335,6 +338,7 @@ export const translations: Record<Language, TranslationsShape> = {
       tagline: 'Una serie documental sobre el Titanic: archivo y reconstrucción con IA.',
       rights: 'Todos los derechos reservados.',
       contact: 'Contáctanos',
+      producedBy: 'Producción',
     },
   },
   de: {
@@ -403,6 +407,7 @@ export const translations: Record<Language, TranslationsShape> = {
       tagline: 'Eine Dokumentarserie über die Titanic: Archiv und KI-Rekonstruktion.',
       rights: 'Alle Rechte vorbehalten.',
       contact: 'Kontakt aufnehmen',
+      producedBy: 'Produktion',
     },
   },
   it: {
@@ -471,6 +476,7 @@ export const translations: Record<Language, TranslationsShape> = {
       tagline: 'Una serie documentaria sul Titanic: archivio e ricostruzione IA.',
       rights: 'Tutti i diritti riservati.',
       contact: 'Contattaci',
+      producedBy: 'Produzione',
     },
   },
 };

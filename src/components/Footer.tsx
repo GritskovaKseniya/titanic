@@ -26,8 +26,8 @@ export const Footer: React.FC = () => {
     <footer className="bg-darkSec border-t hairline py-12">
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <Anchor className="w-5 h-5 text-accent" />
+          <div className="flex items-start gap-2">
+            <Anchor className="w-5 h-5 text-accent shrink-0 mt-0.5" />
             <div>
               <p className="font-heading font-semibold uppercase text-bone tracking-[0.04em]">{t.hero.title}</p>
               <p className="text-sm text-ash mt-1 max-w-sm">{t.footer.tagline}</p>
@@ -56,25 +56,31 @@ export const Footer: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="border-t hairline mt-8 pt-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-            <a
-              href={STUDIO_URL}
-              target="_blank"
-              rel="noopener"
-              className="font-heading font-semibold uppercase text-bone text-lg tracking-[0.35em] hover:text-accent transition-colors"
-            >
-              One Two Film
-            </a>
-            <nav className="flex flex-wrap gap-x-8 gap-y-2" aria-label="One Two Film">
-              {STUDIO_LINKS.map((link) => (
-                <a key={link.url} href={link.url} target="_blank" rel="noopener" className="text-ash hover:text-accent transition-colors">
-                  {link.label}
-                </a>
-              ))}
-            </nav>
+        {/* The studio behind the series: "Produced by" + wordmark with its
+            own sites beside it (one group), and the copyright on the same
+            line at the right, as a single closing bar. */}
+        <div className="border-t hairline mt-8 pt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ash">{t.footer.producedBy}</span>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+              <a
+                href={STUDIO_URL}
+                target="_blank"
+                rel="noopener"
+                className="font-heading font-semibold uppercase text-bone text-base tracking-[0.3em] hover:text-accent transition-colors"
+              >
+                One Two Film
+              </a>
+              <nav className="flex gap-x-5 text-sm" aria-label="One Two Film">
+                {STUDIO_LINKS.map((link) => (
+                  <a key={link.url} href={link.url} target="_blank" rel="noopener" className="text-ash hover:text-accent transition-colors">
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
           </div>
-          <p className="mt-5 sm:text-right text-sm text-ash">© {year} One Two Film LLC</p>
+          <p className="text-xs text-ash">© {year} One Two Film LLC</p>
         </div>
       </div>
     </footer>
