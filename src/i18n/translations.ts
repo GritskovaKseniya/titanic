@@ -82,7 +82,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: Ship of Legends',
       pitch:
-        "The real record of the Titanic's last voyage — and what the film never kept. Part of every episode is rebuilt by AI: faces, cabins, final minutes no archive footage survived to show.",
+        "Ten passengers. Ten lives forever changed in a single night.\nTheir paths cross on the Titanic, that carries ambition, desperation and hope.\nFollow each from the dreams that carried them onboard to the choices that shaped what came next.",
       cta: 'Watch Trailer',
       subline: 'archive · reconstruction · memory',
       jumpLabel: 'Choose an episode',
@@ -150,7 +150,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Титаник: Корабль легенд',
       pitch:
-        'Реальная хроника гибели «Титаника» — и то, чего плёнка не сохранила. Часть каждой серии восстановлена нейросетями: лица, каюты, последние минуты, которых не осталось на архивных кадрах.',
+        "Десять пассажиров. Десять жизней, навсегда изменённых за одну ночь.\nИх пути пересекаются на «Титанике», который везёт амбиции, отчаяние и надежду.\nПроследите за каждым — от мечты, что привела на борт, до решений, определивших, что было дальше.",
       cta: 'Смотреть трейлер',
       subline: 'архив · реконструкция · память',
       jumpLabel: 'Выберите серию',
@@ -218,7 +218,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic : Le Navire des légendes',
       pitch:
-        "La véritable histoire du dernier voyage du Titanic — et ce que la pellicule n'a jamais gardé. Une partie de chaque épisode est reconstituée par l'IA : visages, cabines, derniers instants qu'aucune archive n'a pu montrer.",
+        "Dix passagers. Dix vies changées à jamais en une seule nuit.\nLeurs chemins se croisent à bord du Titanic, qui emporte ambition, désespoir et espoir.\nSuivez chacun d'eux, des rêves qui les ont menés à bord aux choix qui ont décidé de la suite.",
       cta: 'Voir la bande-annonce',
       subline: 'archives · reconstitution · mémoire',
       jumpLabel: 'Choisir un épisode',
@@ -286,7 +286,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: El barco de las leyendas',
       pitch:
-        'La crónica real del último viaje del Titanic — y lo que la película nunca conservó. Parte de cada episodio está reconstruida por IA: rostros, camarotes, los últimos minutos que ningún archivo logró mostrar.',
+        "Diez pasajeros. Diez vidas cambiadas para siempre en una sola noche.\nSus caminos se cruzan en el Titanic, que lleva a bordo ambición, desesperación y esperanza.\nSigue a cada uno, desde los sueños que lo llevaron a bordo hasta las decisiones que marcaron lo que vino después.",
       cta: 'Ver el tráiler',
       subline: 'archivo · reconstrucción · memoria',
       jumpLabel: 'Elige un episodio',
@@ -354,7 +354,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: Schiff der Legenden',
       pitch:
-        'Die wahre Geschichte der letzten Fahrt der Titanic — und das, was der Film nie festgehalten hat. Ein Teil jeder Folge wird von KI rekonstruiert: Gesichter, Kabinen, letzte Minuten, die kein Archivmaterial zeigen konnte.',
+        "Zehn Passagiere. Zehn Leben, die sich in einer einzigen Nacht für immer verändern.\nIhre Wege kreuzen sich auf der Titanic, die Ehrgeiz, Verzweiflung und Hoffnung mit sich trägt.\nDie Serie begleitet jeden von ihnen – von den Träumen, die sie an Bord brachten, bis zu den Entscheidungen, die bestimmten, was danach kam.",
       cta: 'Trailer ansehen',
       subline: 'Archiv · Rekonstruktion · Erinnerung',
       jumpLabel: 'Folge wählen',
@@ -422,7 +422,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: La nave delle leggende',
       pitch:
-        "La cronaca reale dell'ultimo viaggio del Titanic — e ciò che la pellicola non ha mai conservato. Parte di ogni episodio è ricostruita dall'IA: volti, cabine, gli ultimi minuti che nessun archivio è riuscito a mostrare.",
+        "Dieci passeggeri. Dieci vite cambiate per sempre in una sola notte.\nLe loro strade si incrociano sul Titanic, che porta con sé ambizione, disperazione e speranza.\nSegui ognuno di loro, dai sogni che li hanno portati a bordo alle scelte che hanno segnato ciò che è venuto dopo.",
       cta: 'Guarda il trailer',
       subline: 'archivio · ricostruzione · memoria',
       jumpLabel: 'Scegli un episodio',
