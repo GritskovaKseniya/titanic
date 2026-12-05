@@ -82,7 +82,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: Ship of Legends',
       pitch:
-        "Ten passengers. Ten lives forever changed in a single night.\nTheir paths cross on the Titanic, which carries ambition, desperation and hope.\nFollow each of them from the dreams that brought them on board to the choices that shaped what came next.",
+        "An iceberg. Dreams. Second chances.\nThe Titanic carried more than passengers. It carried ambition, desperation and hope.\nFollow ten lives from the shores they left behind to the choices that defined them.",
       cta: 'Watch Trailer',
       subline: 'archive · reconstruction · memory',
       jumpLabel: 'Choose an episode',
@@ -150,7 +150,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Титаник: Корабль легенд',
       pitch:
-        "Десять пассажиров. Десять жизней, навсегда изменённых за одну ночь.\nИх пути пересекаются на «Титанике», который везёт амбиции, отчаяние и надежду.\nПроследите за каждым — от мечты, что привела на борт, до решений, определивших, что было дальше.",
+        "Айсберг. Мечты. Второй шанс.\n«Титаник» вёз не только пассажиров. Он вёз амбиции, отчаяние и надежду.\nПроследите за десятью пассажирами — от берегов, которые они покинули, до решений, определивших их судьбу.",
       cta: 'Смотреть трейлер',
       subline: 'архив · реконструкция · память',
       jumpLabel: 'Выберите серию',
@@ -218,7 +218,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic : Le Navire des légendes',
       pitch:
-        "Dix passagers. Dix vies changées à jamais en une seule nuit.\nLeurs chemins se croisent à bord du Titanic, qui emporte ambition, désespoir et espoir.\nSuivez chacun d'eux, des rêves qui les ont menés à bord aux choix qui ont décidé de la suite.",
+        "Un iceberg. Des rêves. Une seconde chance.\nLe Titanic transportait bien plus que des passagers. Il transportait l'ambition, le désespoir et l'espoir.\nSuivez dix destins, des rivages qu'ils ont laissés derrière eux aux choix qui les ont définis.",
       cta: 'Voir la bande-annonce',
       subline: 'archives · reconstitution · mémoire',
       jumpLabel: 'Choisir un épisode',
@@ -286,7 +286,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: El barco de las leyendas',
       pitch:
-        "Diez pasajeros. Diez vidas cambiadas para siempre en una sola noche.\nSus caminos se cruzan en el Titanic, que lleva a bordo ambición, desesperación y esperanza.\nSigue a cada uno, desde los sueños que lo llevaron a bordo hasta las decisiones que marcaron lo que vino después.",
+        "Un iceberg. Sueños. Segundas oportunidades.\nEl Titanic llevaba mucho más que pasajeros. Llevaba ambición, desesperación y esperanza.\nSigue diez vidas, desde las orillas que dejaron atrás hasta las decisiones que las definieron.",
       cta: 'Ver el tráiler',
       subline: 'archivo · reconstrucción · memoria',
       jumpLabel: 'Elige un episodio',
@@ -354,7 +354,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: Schiff der Legenden',
       pitch:
-        "Zehn Passagiere. Zehn Leben, die sich in einer einzigen Nacht für immer verändern.\nIhre Wege kreuzen sich auf der Titanic, die Ehrgeiz, Verzweiflung und Hoffnung mit sich trägt.\nDie Serie begleitet jeden von ihnen – von den Träumen, die sie an Bord brachten, bis zu den Entscheidungen, die bestimmten, was danach kam.",
+        "Ein Eisberg. Träume. Zweite Chancen.\nDie Titanic trug mehr als Passagiere. Sie trug Ehrgeiz, Verzweiflung und Hoffnung.\nZehn Leben – von den Ufern, die sie hinter sich ließen, bis zu den Entscheidungen, die sie prägten.",
       cta: 'Trailer ansehen',
       subline: 'Archiv · Rekonstruktion · Erinnerung',
       jumpLabel: 'Folge wählen',
@@ -422,7 +422,7 @@ export const translations: Record<Language, TranslationsShape> = {
     hero: {
       title: 'Titanic: La nave delle leggende',
       pitch:
-        "Dieci passeggeri. Dieci vite cambiate per sempre in una sola notte.\nLe loro strade si incrociano sul Titanic, che porta con sé ambizione, disperazione e speranza.\nSegui ognuno di loro, dai sogni che li hanno portati a bordo alle scelte che hanno segnato ciò che è venuto dopo.",
+        "Un iceberg. Sogni. Seconde possibilità.\nIl Titanic trasportava più che passeggeri. Trasportava ambizione, disperazione e speranza.\nSegui dieci vite, dalle coste che hanno lasciato alle spalle alle scelte che le hanno definite.",
       cta: 'Guarda il trailer',
       subline: 'archivio · ricostruzione · memoria',
       jumpLabel: 'Scegli un episodio',

@@ -111,7 +111,7 @@ export const Hero: React.FC = () => {
             </span>
           </div>
 
-          <p className="max-w-xl text-base text-ash leading-relaxed whitespace-pre-line animate-fade-up">{t.hero.pitch}</p>
+          <p className="max-w-[40rem] text-base text-ash leading-relaxed whitespace-pre-line [text-wrap:pretty] animate-fade-up">{t.hero.pitch}</p>
 
           <div className="hero-cta-row flex flex-wrap items-center gap-3 pt-1 animate-fade-up">
             {/* Plays the series trailer; without one configured it falls back
