@@ -94,7 +94,8 @@ export const defaultEpisodes: Episode[] = [
       de: 'Geboren 1849 in England, einer der Begründer des britischen investigativen Journalismus. Seine Enthüllung der Kinderprostitution in London im Jahr 1892 sorgte für Schlagzeilen — und brachte ihn kurzzeitig ins Gefängnis. Er war Redakteur der Pall Mall Gazette und der Review of Reviews. 1912 reiste er nach New York, um auf einem Friedenskongress zu sprechen; sein Rückfahrschein erster Klasse war für die Titanic gebucht.',
       it: "Nato nel 1849 in Inghilterra, uno dei fondatori del giornalismo investigativo britannico. La sua inchiesta del 1892 sulla prostituzione minorile a Londra fece scalpore — e lo portò brevemente in prigione. Diresse la Pall Mall Gazette e la Review of Reviews. Nel 1912 salpò per New York per parlare a un congresso per la pace; il suo biglietto di ritorno in prima classe era prenotato sul Titanic.",
     },
-    vimeoId: 'https://vimeo.com/1249736799/11e96eca5f',
+    vimeoId: '',
+    lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.nWteq9Z3yPU4P9rs.BYEvgALioSJtYzpCfAiWl2H4OGB8KQjOTjV0U4zfahbVMKSySVdMGb_Gue3mt_rUDwSnJzJaaQ',
     posterUrl: 'posters/02-william-thomas-stead.jpg',
   },
   {
@@ -152,7 +153,8 @@ export const defaultEpisodes: Episode[] = [
       de: 'Geboren 1864 in die Vermögensdynastie der Astors, die auf Pelzhandel und Immobilien gegründet war; er selbst baute sie weiter aus und entwickelte das Astor Hotel sowie Abschnitte des Broadway. Er war auf dem Heimweg nach New York mit seiner jungen zweiten Frau Madeleine, nach einer Ehe, über die die Gesellschaft getratscht hatte — ihre Flitterwochen durch Europa und Ägypten neigten sich dem Ende zu.',
       it: "Nato nel 1864 nella fortuna di famiglia degli Astor, costruita sul commercio di pellicce e sul settore immobiliare; la ampliò lui stesso, sviluppando l'Astor Hotel e tratti di Broadway. Stava tornando a New York con la sua giovane seconda moglie, Madeleine, dopo un matrimonio di cui l'alta società aveva chiacchierato — la loro luna di miele attraverso Europa ed Egitto stava per finire.",
     },
-    vimeoId: 'https://vimeo.com/1249772075/d87e6eb8ff',
+    vimeoId: '',
+    lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.n2pXiYdE8vjEbt46.wjJVEFgVqcX9Dw1i_7m0U0jdaYqgz6vsjBxb_9V2KlXpJw-uouZL7lTVtO_I4ugOWkbq27rMqg',
     posterUrl: '',
   },
   {
@@ -181,7 +183,8 @@ export const defaultEpisodes: Episode[] = [
       de: 'Neshan Krekorian wurde 1886 in Keghi im Osmanischen Reich geboren und war ein armenischer Auswanderer auf der Suche nach einem neuen Leben in Kanada. 1912 ging er in Cherbourg als Passagier der dritten Klasse an Bord der Titanic. Seine Rettung im Rettungsboot Nr. 10 markierte den Beginn einer zweiten Chance – einer Zukunft in Ontario, für immer überschattet von der Erinnerung an jene Nacht.',
       it: "Nato nel 1886 a Keghi, nell'Impero ottomano, Neshan Krekorian era un emigrante armeno in cerca di una nuova vita in Canada. Nel 1912 salì a bordo del Titanic a Cherbourg come passeggero di terza classe. La sua fuga a bordo della scialuppa n. 10 segnò l'inizio di una seconda possibilità: un futuro in Ontario, per sempre segnato dal ricordo di quella notte.",
     },
-    vimeoId: 'https://vimeo.com/1250136820/be089d8852',
+    vimeoId: '',
+    lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.-94d7iQzI3qbBNsb.2VI9-6u85JCPbV90wt4dGfBheysR_J5Ojju8BJPcPnZ-eEBrUilQMxhQJUtpUNaSjmz6wMCGSg',
     posterUrl: 'posters/05-neshan-krekorian.jpg',
   },
   {
@@ -210,7 +213,8 @@ export const defaultEpisodes: Episode[] = [
       de: 'Eine hybride Dokumentation über Margaret Brown, die Titanic-Passagierin, die als die „Unsinkbare" bekannt wurde. Der Film verbindet dokumentarisches Material, das im Titanic Museum gedreht wurde, mit KI-generierten visuellen Rekonstruktionen und bringt ihr außergewöhnliches Leben zurück auf die Leinwand.\n\nIn ärmliche Verhältnisse hineingeboren, heiratete Margaret aus Liebe und wurde später durch den Erfolg ihres Mannes wohlhabend. Doch sie sah ein Leben in Privilegien nie als Grund, beiseitezustehen. Sie kämpfte für die Rechte von Frauen und Kindern, unterstützte Bildung, half beim Aufbau des ersten Jugendgerichts der Vereinigten Staaten und setzte sich für jene ein, die selbst keine Stimme hatten.\n\nIhr Mut zeigte sich nicht nur an Bord der Titanic, sondern ihr ganzes Leben lang — in Momenten, in denen das Eintreten für andere Entschlossenheit, Unabhängigkeit und Furchtlosigkeit erforderte.\n\nDer Film erkundet die Frau hinter der Legende — und den Mut, der Margaret Brown wahrhaft „unsinkbar" machte.',
       it: "Un documentario ibrido su Margaret Brown, la passeggera del Titanic divenuta nota come l'«Inaffondabile». Unendo riprese documentarie girate al Titanic Museum a ricostruzioni visive generate dall'IA, il film riporta sullo schermo la sua straordinaria vita.\n\nNata in una famiglia povera, Margaret si sposò per amore e in seguito divenne ricca grazie al successo del marito. Ma non accettò mai una vita di privilegi come motivo per restare in disparte. Lottò per i diritti delle donne e dei bambini, sostenne l'istruzione, contribuì a istituire il primo tribunale minorile degli Stati Uniti e difese chi non poteva parlare per sé stesso.\n\nIl suo coraggio si rivelò non solo a bordo del Titanic, ma per tutta la vita — nei momenti in cui difendere gli altri richiedeva determinazione, indipendenza e audacia.\n\nIl film esplora la donna dietro la leggenda — e il coraggio che rese Margaret Brown davvero «inaffondabile».",
     },
-    vimeoId: 'https://vimeo.com/1249380199/9a07fa5b84',
+    vimeoId: '',
+    lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.PR6Dc4gMUjUX0fRu.VV_HN-pGXlP31KozxF02iqdRdyT_GDOoVs-Rhz-JqBbznhk2GQA1vUdP742-5xUfN58LhlH6Rw',
     posterUrl: 'posters/06-margaret-brown.png',
     posterFocusY: 50,
   },
@@ -299,7 +303,7 @@ export const defaultEpisodes: Episode[] = [
       it: 'Nato nel 1865 ad Augusta, in Georgia. Prestò servizio nella guerra ispano-americana, lavorò come giornalista e in seguito divenne aiutante dei presidenti Theodore Roosevelt e William Howard Taft. Nel 1912 stava tornando in America dopo sei settimane di vacanza in Europa — il suo biglietto di prima classe era sul Titanic.',
     },
     vimeoId: '',
-    lockedVideo: 'v1._d21l7Nrxpnzd76c8AFbaA.Zf1p0aX5pbbECzBd.9p9PdxO-vYtpSa0pvHumgFtOko1Z4PQI4L5Js8MJ5sVs4fG8h5d6U3bNaZNLM9bOplrRRP_v9Q',
+    lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.SjtU1HYUf3bE3vTN.bxxBJVgxrnnkbd0M-TIOpIj_ikLqe_mPDdFSNI108hZln6RPiWwvMgOOeknVjn89ZnoDs9Rx5g',
     posterUrl: '',
   },
   {

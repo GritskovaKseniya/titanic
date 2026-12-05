@@ -6,7 +6,8 @@ import { splitLastWord } from '../utils/splitAccent';
 import { EpisodeCard } from './EpisodeCard';
 import { VideoModal } from './VideoModal';
 import { AccessCodeDialog } from './AccessCodeDialog';
-import { forgetCode, rememberCode, rememberedCode, unlockVideo } from '../utils/lockedVideo';
+import { forgetCode, rememberCode, rememberedCode, unlockAll } from '../utils/lockedVideo';
+import { OPEN_FOR_EVERYONE_WITH_CODE } from '../config/accessCode';
 
 // Stand-in until an episode has a picture (and while a video's cover frame
 // loads): a quiet dark panel in the theme's own shades, not a colored fill.
@@ -20,28 +21,31 @@ export const Episodes: React.FC = () => {
   const [headingLead, headingLast] = splitLastWord(t.episodes.heading);
   const [openEpisode, setOpenEpisode] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<Set<number>>(new Set());
-  // Access-code episodes: the one whose code is being asked for, and the
-  // links of those already unlocked on this device.
+  // Access-code episodes (one code for the whole series): the episode whose
+  // card asked for the code, and the links unlocked so far.
   const [codeFor, setCodeFor] = useState<number | null>(null);
   const [unlocked, setUnlocked] = useState<Record<number, string>>({});
+  // The code the site already has — switched off for everyone (config), or
+  // entered before on this device. While it's being tried, locked cards show
+  // neither "Access code" nor a length, instead of flashing the lock.
+  const [knownCode] = useState(() => OPEN_FOR_EVERYONE_WITH_CODE || rememberedCode());
+  const [checking, setChecking] = useState(!!knownCode);
 
-  // A code entered before on this device opens its episode straight away.
   useEffect(() => {
+    if (!knownCode) return;
     let cancelled = false;
-    for (const ep of episodes) {
-      const code = ep.lockedVideo && rememberedCode(ep.number);
-      if (!code || unlocked[ep.number]) continue;
-      unlockVideo(ep.lockedVideo!, code).then((url) => {
-        if (cancelled) return;
-        if (url) setUnlocked((u) => ({ ...u, [ep.number]: url }));
-        else forgetCode(ep.number); // the episode was re-locked with a new code
-      });
-    }
+    unlockAll(episodes, knownCode).then((links) => {
+      if (cancelled) return;
+      setUnlocked((u) => ({ ...u, ...links }));
+      setChecking(false);
+      // A remembered code that opens nothing: the series was re-locked with
+      // a new code, so stop trying the old one.
+      if (!OPEN_FOR_EVERYONE_WITH_CODE && episodes.some((ep) => ep.lockedVideo) && !Object.keys(links).length) forgetCode();
+    });
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [episodes]);
+  }, [episodes, knownCode]);
 
   const videoOf = (ep: (typeof episodes)[number]) => ep.vimeoId || unlocked[ep.number] || '';
 
@@ -73,6 +77,7 @@ export const Episodes: React.FC = () => {
             const video = videoOf(ep);
             const embed = buildVimeoEmbed(video);
             const locked = !embed && !!ep.lockedVideo;
+            const pending = locked && checking;
             const thumb = ep.posterUrl ? undefined : PLACEHOLDER;
             return (
               <EpisodeCard
@@ -84,8 +89,9 @@ export const Episodes: React.FC = () => {
                 video={video}
                 hasEmbed={!!embed}
                 locked={locked}
+                pending={pending}
                 expanded={expanded.has(ep.number)}
-                onOpen={() => (embed ? setOpenEpisode(ep.number) : locked && setCodeFor(ep.number))}
+                onOpen={() => (embed ? setOpenEpisode(ep.number) : locked && !pending && setCodeFor(ep.number))}
                 onToggleExpanded={() => toggleExpanded(ep.number)}
                 delayMs={(i % 2) * 90}
               />
@@ -103,10 +109,12 @@ export const Episodes: React.FC = () => {
           locked={asking.lockedVideo!}
           onClose={() => setCodeFor(null)}
           onUnlock={(url, code) => {
-            rememberCode(asking.number, code);
+            rememberCode(code);
             setUnlocked((u) => ({ ...u, [asking.number]: url }));
             setCodeFor(null);
             setOpenEpisode(asking.number); // straight into the player
+            // The same code opens the rest of the series too.
+            unlockAll(episodes, code).then((links) => setUnlocked((u) => ({ ...u, ...links })));
           }}
         />
       )}

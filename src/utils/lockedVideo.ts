@@ -19,48 +19,73 @@ export const normalizeCode = (code: string) => code.replace(/\s+/g, '').toLowerC
 
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+// One key derivation per (code, salt): episodes locked with the same salt
+// (`--same-key-as` in the tool) share it, so opening all of them costs one
+// PBKDF2 run, not one per episode — that's what makes a phone slow here.
+const keys = new Map<string, Promise<CryptoKey>>();
+const keyFor = (code: string, salt: string) => {
+  const id = `${salt}:${normalizeCode(code)}`;
+  let key = keys.get(id);
+  if (!key) {
+    key = crypto.subtle
+      .importKey('raw', new TextEncoder().encode(normalizeCode(code)), 'PBKDF2', false, ['deriveKey'])
+      .then((material) =>
+        crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: fromB64url(salt), iterations: LOCK_ITERATIONS, hash: 'SHA-256' },
+          material,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt'],
+        ),
+      );
+    keys.set(id, key);
+  }
+  return key;
+};
+
 /** The video link, or null if the code is wrong (or the string is malformed). */
 export async function unlockVideo(locked: string, code: string): Promise<string | null> {
   const [version, salt, iv, data] = locked.split('.');
   if (version !== 'v1' || !salt || !iv || !data || !crypto?.subtle) return null;
   try {
-    const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalizeCode(code)), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: fromB64url(salt), iterations: LOCK_ITERATIONS, hash: 'SHA-256' },
-      material,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['decrypt'],
-    );
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64url(iv) }, key, fromB64url(data));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64url(iv) }, await keyFor(code, salt), fromB64url(data));
     return new TextDecoder().decode(plain);
   } catch {
     return null; // wrong code: AES-GCM's integrity check fails
   }
 }
 
-// Remembered per device once entered, so a returning viewer isn't asked again.
-const storageKey = (episode: number) => `titanic-episode-code-${episode}`;
+/** Every locked episode this code opens: { episode number → video link }. */
+export async function unlockAll(episodes: { number: number; lockedVideo?: string }[], code: string): Promise<Record<number, string>> {
+  const opened = await Promise.all(
+    episodes.filter((ep) => ep.lockedVideo).map(async (ep) => [ep.number, await unlockVideo(ep.lockedVideo!, code)] as const),
+  );
+  return Object.fromEntries(opened.filter(([, url]) => url)) as Record<number, string>;
+}
 
-export const rememberedCode = (episode: number): string | null => {
+// One code for the whole series, remembered per device once entered, so a
+// returning viewer isn't asked again.
+const STORAGE_KEY = 'titanic-access-code';
+
+export const rememberedCode = (): string | null => {
   try {
-    return localStorage.getItem(storageKey(episode));
+    return localStorage.getItem(STORAGE_KEY);
   } catch {
     return null;
   }
 };
 
-export const rememberCode = (episode: number, code: string) => {
+export const rememberCode = (code: string) => {
   try {
-    localStorage.setItem(storageKey(episode), code);
+    localStorage.setItem(STORAGE_KEY, code);
   } catch {
     // Private mode / storage off: they'll just be asked again next time.
   }
 };
 
-export const forgetCode = (episode: number) => {
+export const forgetCode = () => {
   try {
-    localStorage.removeItem(storageKey(episode));
+    localStorage.removeItem(STORAGE_KEY);
   } catch {
     // nothing stored
   }

@@ -16,11 +16,13 @@ export const EpisodeCard: React.FC<{
   hasEmbed: boolean;
   /** Plays only with an access code, not entered yet on this device. */
   locked: boolean;
+  /** Locked, but a code the site already has is being tried: show no badge yet. */
+  pending?: boolean;
   expanded: boolean;
   onOpen: () => void;
   onToggleExpanded: () => void;
   delayMs: number;
-}> = ({ ep, language, t, thumbStyle, video: videoUrl, hasEmbed, locked, expanded, onOpen, onToggleExpanded, delayMs }) => {
+}> = ({ ep, language, t, thumbStyle, video: videoUrl, hasEmbed, locked, pending, expanded, onOpen, onToggleExpanded, delayMs }) => {
   const [ref, visible] = useReveal<HTMLElement>();
   // Published episodes: length for the badge, and the video's own cover
   // frame when there's no poster yet.
@@ -81,7 +83,7 @@ export const EpisodeCard: React.FC<{
               </span>
             )}
           </>
-        ) : locked ? (
+        ) : pending ? null : locked ? (
           <>
             <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               <span className="w-11 h-11 rounded-full bg-accent/90 flex items-center justify-center">

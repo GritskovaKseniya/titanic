@@ -7,7 +7,8 @@
 // Checks:
 //   page      no console errors, no horizontal scroll (each theme × width)
 //   seam      hero photo fades into the next section with no visible line
-//   player    the video overlay's ✕ is on top (not under the header) and closes it
+//   player    the video overlay's / code dialog's ✕ is on top (not under the
+//             header) and closes it; ACCESS_CODE=<code> also tries the code
 //   routes    /reconstructions renders; header nav leads back to home sections
 //   icons     tab icon, home-screen icon, manifest and theme-color swap per
 //             theme × language, and every referenced file loads
@@ -111,34 +112,55 @@ for (const theme of themes) {
 }
 
 console.log('player');
-// The video overlay must sit above everything — the fixed header included —
-// so its ✕ can be tapped, whether opened from an episode card (inside a
-// section with its own stacking context) or from the hero's trailer button.
+// The video overlay (and the access-code dialog) must sit above everything —
+// the fixed header included — so its ✕ can be tapped, whether opened from an
+// episode card (inside a section with its own stacking context) or from the
+// hero's trailer button. Episodes behind an access code open the code dialog
+// first; with ACCESS_CODE=<code> in the environment the check also enters it
+// and expects the player (the code itself is never stored in this repo).
+const ACCESS_CODE = process.env.ACCESS_CODE;
+const closeOnTop = (page) =>
+  page.evaluate(() => {
+    const btn = [...document.querySelectorAll('button[aria-label="Close"]')].at(-1);
+    if (!btn) return 'no ✕';
+    const r = btn.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return btn.contains(hit) ? true : `covered by <${hit?.closest('header') ? 'header' : hit?.tagName.toLowerCase()}>`;
+  });
 for (const [device, width] of [['iphone', 390], ['phone', 390], ['desktop', 1280]]) {
   for (const from of ['episode', 'trailer']) {
     const page = await openSite(browser, { width, device });
-    const opener = from === 'trailer'
-      ? page.locator('#top button.btn-cta')
-      : page.locator('#episodes .episode-thumb:not([disabled])').first();
+    const tap = (loc) => (device === 'desktop' ? loc.click() : loc.tap());
+    const opener = from === 'trailer' ? page.locator('#top button.btn-cta') : page.locator('#episodes .episode-thumb:not([disabled])').first();
     if (!(await opener.count())) {
       fail('player', `${device}: nothing to open the ${from} with`);
       await page.close();
       continue;
     }
     await opener.scrollIntoViewIfNeeded();
-    await opener.click();
+    await tap(opener);
     await page.waitForTimeout(300);
-    const onTop = await page.evaluate(() => {
-      const btn = document.querySelector('button[aria-label="Close"]');
-      if (!btn) return 'no ✕';
-      const r = btn.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-      return btn.contains(hit) ? true : `covered by <${hit?.closest('header') ? 'header' : hit?.tagName.toLowerCase()}>`;
-    });
+    const codeInput = page.locator('input[aria-invalid]');
+    if (await codeInput.count()) {
+      const onTop = await closeOnTop(page);
+      if (onTop !== true) fail('player', `${device} ${from}: code dialog ✕ ${onTop}`);
+      if (ACCESS_CODE) {
+        await codeInput.fill(ACCESS_CODE);
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(1500);
+        if (!(await page.locator('iframe[src*="player.vimeo"]').count())) fail('player', `${device} ${from}: ACCESS_CODE doesn't open the player`);
+      } else {
+        await tap(page.locator('button[aria-label="Close"]').last());
+        await page.waitForTimeout(200);
+        if (await codeInput.count()) fail('player', `${device} ${from}: ✕ doesn't close the code dialog`);
+        await page.close();
+        continue;
+      }
+    }
+    const onTop = await closeOnTop(page);
     if (onTop !== true) fail('player', `${device} ${from}: ✕ ${onTop}`);
     else {
-      const close = page.locator('button[aria-label="Close"]');
-      await (device === 'desktop' ? close.click() : close.tap());
+      await tap(page.locator('button[aria-label="Close"]').last());
       await page.waitForTimeout(200);
       if (await page.locator('iframe[src*="player.vimeo"]').count()) fail('player', `${device} ${from}: ✕ doesn't close the player`);
     }
