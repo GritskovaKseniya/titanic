@@ -66,7 +66,7 @@ export const defaultEpisodes: Episode[] = [
       it: 'Nato nel 1873 a Comber, in Irlanda, in una famiglia di costruttori navali. Nel 1889 entrò come apprendista nel cantiere Harland & Wolff di Belfast e arrivò a diventare amministratore delegato e capo dell\'ufficio progettazione — il suo team progettò il Titanic. Salì a bordo per il viaggio inaugurale per vedere con i propri occhi come si comportava la sua nave in mare.',
     },
     vimeoId: '',
-    posterUrl: '',
+    posterUrl: 'posters/01-thomas-andrews.jpg',
   },
   {
     number: 2,
@@ -125,7 +125,7 @@ export const defaultEpisodes: Episode[] = [
       it: "Nata nel 1887 in Argentina da genitori immigrati irlandesi, crebbe principalmente in Inghilterra. Dal 1908 lavorò come assistente di bordo per la Royal Mail Line, prestando servizio su transatlantici tra cui l'Olympic — la nave gemella del Titanic. Nel 1912 fu reclutata per il viaggio inaugurale del Titanic.",
     },
     vimeoId: '',
-    posterUrl: '',
+    posterUrl: 'posters/03-violet-constance-jessop.jpg',
   },
   {
     number: 4,
@@ -155,7 +155,7 @@ export const defaultEpisodes: Episode[] = [
     },
     vimeoId: '',
     lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.n2pXiYdE8vjEbt46.wjJVEFgVqcX9Dw1i_7m0U0jdaYqgz6vsjBxb_9V2KlXpJw-uouZL7lTVtO_I4ugOWkbq27rMqg',
-    posterUrl: '',
+    posterUrl: 'posters/04-john-jacob-astor.jpg',
   },
   {
     number: 5,
@@ -215,7 +215,7 @@ export const defaultEpisodes: Episode[] = [
     },
     vimeoId: '',
     lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.PR6Dc4gMUjUX0fRu.VV_HN-pGXlP31KozxF02iqdRdyT_GDOoVs-Rhz-JqBbznhk2GQA1vUdP742-5xUfN58LhlH6Rw',
-    posterUrl: 'posters/06-margaret-brown.png',
+    posterUrl: 'posters/06-margaret-brown.jpg',
     posterFocusY: 50,
   },
   {
@@ -245,7 +245,7 @@ export const defaultEpisodes: Episode[] = [
       it: 'Nato nel 1865 in una ricca famiglia di industriali minerari, ampliò lui stesso l\'attività nel settore minerario e della fusione, espandendosi poi nelle ferrovie e nelle linee di piroscafi. Nel 1912 salì a bordo del Titanic a Cherbourg con il suo valletto, viaggiando in prima classe.',
     },
     vimeoId: '',
-    posterUrl: '',
+    posterUrl: 'posters/07-benjamin-guggenheim.jpg',
   },
   {
     number: 8,
@@ -304,7 +304,7 @@ export const defaultEpisodes: Episode[] = [
     },
     vimeoId: '',
     lockedVideo: 'v1.AHK3JRMRdFsQ_abRG7oYfw.SjtU1HYUf3bE3vTN.bxxBJVgxrnnkbd0M-TIOpIj_ikLqe_mPDdFSNI108hZln6RPiWwvMgOOeknVjn89ZnoDs9Rx5g',
-    posterUrl: '',
+    posterUrl: 'posters/09-archibald-butt.jpg',
   },
   {
     number: 10,
