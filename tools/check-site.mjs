@@ -190,6 +190,19 @@ for (const width of [390, 1280]) {
   await page.close();
 }
 
+// Header links from /reconstructions to a homepage section (/titanic/#details)
+// must land on that section, not the top of the homepage: the section only
+// exists once the app has rendered, after the browser's own jump.
+for (const target of ['episodes', 'details']) {
+  const page = await openSite(browser, { route: 'reconstructions', width: 1280 });
+  await page.locator(`header a[href$="#${target}"]`).first().click();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1500);
+  const top = await page.evaluate((t) => document.getElementById(t)?.getBoundingClientRect().top, target);
+  if (top === undefined || Math.abs(top) > 120) fail('routes', `header link to #${target} from /reconstructions lands ${Math.round(top)}px off the section`);
+  await page.close();
+}
+
 console.log('icons');
 for (const theme of themes) {
   for (const lang of LANGS) {

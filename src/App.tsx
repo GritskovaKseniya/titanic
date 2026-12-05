@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -20,21 +20,52 @@ const routePath = typeof window !== 'undefined' ? window.location.pathname.repla
 const isAdminRoute = routePath.endsWith('/admin');
 const isReconstructionsRoute = routePath.endsWith('/reconstructions');
 
-const Site: React.FC = () => (
-  <LanguageProvider>
-    <div className="flex flex-col min-h-screen bg-dark text-bone font-sans overflow-clip">
-      <Header />
-      <main className="flex-grow">
-        <Hero />
-        <Episodes />
-        <About />
-        <Details />
-      </main>
-      <Footer />
-      <ThemeSwitcher />
-    </div>
-  </LanguageProvider>
-);
+// Arriving at the homepage with a section in the address (/titanic/#details,
+// e.g. from the header on /reconstructions): the browser tries to jump there
+// on load, before React has rendered the sections, finds nothing and stays at
+// the top. So jump once the page is drawn, and again after images and live
+// data have settled the layout — unless the visitor has started scrolling.
+const useScrollToHashOnArrival = () => {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    let userMoved = false;
+    const stop = () => (userMoved = true);
+    const go = () => {
+      if (!userMoved) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+    };
+    const events = ['wheel', 'touchstart', 'keydown'] as const;
+    events.forEach((e) => window.addEventListener(e, stop, { once: true, passive: true }));
+    const frame = requestAnimationFrame(go);
+    const settle = window.setTimeout(go, 800);
+    window.addEventListener('load', go, { once: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+      window.removeEventListener('load', go);
+      events.forEach((e) => window.removeEventListener(e, stop));
+    };
+  }, []);
+};
+
+const Site: React.FC = () => {
+  useScrollToHashOnArrival();
+  return (
+    <LanguageProvider>
+      <div className="flex flex-col min-h-screen bg-dark text-bone font-sans overflow-clip">
+        <Header />
+        <main className="flex-grow">
+          <Hero />
+          <Episodes />
+          <About />
+          <Details />
+        </main>
+        <Footer />
+        <ThemeSwitcher />
+      </div>
+    </LanguageProvider>
+  );
+};
 
 const ReconstructionsPage: React.FC = () => (
   <LanguageProvider>
