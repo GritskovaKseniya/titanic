@@ -274,7 +274,7 @@ export const defaultEpisodes: Episode[] = [
       it: 'Nata il 31 gennaio 1905 a Ilford, in Inghilterra. Non ancora settenne, viaggiava in seconda classe con i genitori, Esther e Benjamin Hart — la famiglia stava emigrando in Canada in cerca di una vita migliore.',
     },
     vimeoId: '',
-    posterUrl: '',
+    posterUrl: 'posters/08-eva-hart.jpg',
   },
   {
     number: 9,
