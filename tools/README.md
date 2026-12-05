@@ -20,6 +20,7 @@ npm i --no-save playwright && npx playwright install chromium
 | `npm run shot` | Скриншоты в `screenshots/`. `--widths 390,768,1280 --themes gold,classic --lang ru --route reconstructions --scroll "#details" --full --scale 2` |
 | `npm run measure -- "#top"` | Размеры и позиции элементов на разных ширинах. `--natural` — ещё и высота без `min-height`. `--widths`, `--theme`, `--lang`, `--route` |
 | `npm run icons -- gold` | Генерирует иконки вкладки и домашнего экрана + манифесты для набора темы (`--all` — все). Новая тема — см. комментарий в начале `generate-theme-icons.mjs`. |
+| `npm run lock-video -- --code "КОД" --url "<ссылка>"` | Шифрует ссылку на видео кодом доступа для серии «по коду» (поле `lockedVideo`, см. README). `--check "v1.…"` вместо `--url` — проверить, что код её открывает. Не нужен запущенный сайт. |
 
 Общий код (запуск браузера, открытие сайта с темой/языком, список видимых
 тем из `ThemeSwitcher.tsx`) — в `lib/browser.mjs`.

@@ -53,6 +53,8 @@ export interface TranslationsShape {
     season: string;
     readMore: string;
     readLess: string;
+    /** Episodes that play only with an access code. */
+    locked: { badge: string; title: string; placeholder: string; submit: string; wrong: string };
   };
   team: {
     roles: { producer: string; director: string; editor: string; aiFilmmaker: string };
@@ -96,6 +98,13 @@ export const translations: Record<Language, TranslationsShape> = {
       season: 'Season 1',
       readMore: 'Read more',
       readLess: 'Show less',
+      locked: {
+        badge: 'Access code',
+        title: 'Watch with an access code',
+        placeholder: 'Enter the code',
+        submit: 'Watch',
+        wrong: 'Wrong code — check it and try again',
+      },
     },
     team: {
       roles: {
@@ -157,6 +166,13 @@ export const translations: Record<Language, TranslationsShape> = {
       season: 'Сезон 1',
       readMore: 'Читать дальше',
       readLess: 'Свернуть',
+      locked: {
+        badge: 'По коду',
+        title: 'Просмотр по коду доступа',
+        placeholder: 'Введите код',
+        submit: 'Смотреть',
+        wrong: 'Неверный код — проверьте и попробуйте ещё раз',
+      },
     },
     team: {
       roles: {
@@ -218,6 +234,13 @@ export const translations: Record<Language, TranslationsShape> = {
       season: 'Saison 1',
       readMore: 'Lire la suite',
       readLess: 'Réduire',
+      locked: {
+        badge: "Code d'accès",
+        title: "Regarder avec un code d'accès",
+        placeholder: 'Saisissez le code',
+        submit: 'Regarder',
+        wrong: 'Code incorrect — vérifiez-le et réessayez',
+      },
     },
     team: {
       roles: {
@@ -279,6 +302,13 @@ export const translations: Record<Language, TranslationsShape> = {
       season: 'Temporada 1',
       readMore: 'Leer más',
       readLess: 'Mostrar menos',
+      locked: {
+        badge: 'Código de acceso',
+        title: 'Ver con código de acceso',
+        placeholder: 'Introduce el código',
+        submit: 'Ver',
+        wrong: 'Código incorrecto: compruébalo e inténtalo de nuevo',
+      },
     },
     team: {
       roles: {
@@ -340,6 +370,13 @@ export const translations: Record<Language, TranslationsShape> = {
       season: 'Staffel 1',
       readMore: 'Weiterlesen',
       readLess: 'Weniger anzeigen',
+      locked: {
+        badge: 'Zugangscode',
+        title: 'Mit Zugangscode ansehen',
+        placeholder: 'Code eingeben',
+        submit: 'Ansehen',
+        wrong: 'Falscher Code – bitte prüfen und erneut versuchen',
+      },
     },
     team: {
       roles: {
@@ -401,6 +438,13 @@ export const translations: Record<Language, TranslationsShape> = {
       season: 'Stagione 1',
       readMore: 'Continua a leggere',
       readLess: 'Mostra meno',
+      locked: {
+        badge: 'Codice di accesso',
+        title: 'Guarda con codice di accesso',
+        placeholder: 'Inserisci il codice',
+        submit: 'Guarda',
+        wrong: 'Codice errato: controllalo e riprova',
+      },
     },
     team: {
       roles: {

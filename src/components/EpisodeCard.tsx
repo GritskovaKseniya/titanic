@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play } from 'lucide-react';
+import { Lock, Play } from 'lucide-react';
 import { Episode } from '../data/episodes';
 import { Language, TranslationsShape } from '../i18n/translations';
 import { resolveImageSrc } from '../utils/publicUrl';
@@ -11,16 +11,20 @@ export const EpisodeCard: React.FC<{
   language: Language;
   t: TranslationsShape;
   thumbStyle?: React.CSSProperties;
+  /** The episode's video link (its own, or unlocked with a code); empty if none yet. */
+  video: string;
   hasEmbed: boolean;
+  /** Plays only with an access code, not entered yet on this device. */
+  locked: boolean;
   expanded: boolean;
   onOpen: () => void;
   onToggleExpanded: () => void;
   delayMs: number;
-}> = ({ ep, language, t, thumbStyle, hasEmbed, expanded, onOpen, onToggleExpanded, delayMs }) => {
+}> = ({ ep, language, t, thumbStyle, video: videoUrl, hasEmbed, locked, expanded, onOpen, onToggleExpanded, delayMs }) => {
   const [ref, visible] = useReveal<HTMLElement>();
   // Published episodes: length for the badge, and the video's own cover
   // frame when there's no poster yet.
-  const video = useVimeoInfo(ep.vimeoId, hasEmbed);
+  const video = useVimeoInfo(videoUrl, hasEmbed);
   const videoThumb = ep.posterUrl ? null : video?.thumbnailUrl;
   const minutes = video?.duration ? Math.round(video.duration / 60) : null;
 
@@ -33,7 +37,8 @@ export const EpisodeCard: React.FC<{
     >
       <button
         onClick={onOpen}
-        disabled={!hasEmbed}
+        disabled={!hasEmbed && !locked}
+        aria-label={locked ? `${ep.title[language]} — ${t.episodes.locked.title}` : undefined}
         className="episode-thumb relative w-full aspect-video overflow-hidden rounded-2xl border hairline text-left disabled:cursor-default
                    transition-[border-color,box-shadow,transform] duration-200 enabled:group-hover:border-accent enabled:active:scale-[0.99]"
         style={thumbStyle}
@@ -76,6 +81,18 @@ export const EpisodeCard: React.FC<{
               </span>
             )}
           </>
+        ) : locked ? (
+          <>
+            <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="w-11 h-11 rounded-full bg-accent/90 flex items-center justify-center">
+                <Lock className="w-4 h-4 text-dark" />
+              </span>
+            </span>
+            <span className="badge badge-archival absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5">
+              <Lock className="w-3 h-3" />
+              {t.episodes.locked.badge}
+            </span>
+          </>
         ) : (
           <span className="badge badge-archival absolute bottom-2.5 right-2.5">{t.episodes.comingSoon}</span>
         )}
@@ -84,8 +101,8 @@ export const EpisodeCard: React.FC<{
       <div className="mt-3">
         {/* Name and caption open the player too (the picture above is the
             keyboard-focusable control for the same action). */}
-        <div onClick={hasEmbed ? onOpen : undefined} className={hasEmbed ? 'cursor-pointer' : undefined}>
-          <h3 className={`text-base font-heading font-semibold uppercase text-bone transition-colors ${hasEmbed ? 'group-hover:text-accent' : ''}`}>
+        <div onClick={hasEmbed || locked ? onOpen : undefined} className={hasEmbed || locked ? 'cursor-pointer' : undefined}>
+          <h3 className={`text-base font-heading font-semibold uppercase text-bone transition-colors ${hasEmbed || locked ? 'group-hover:text-accent' : ''}`}>
             {ep.title[language]}
           </h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-goldBright block mt-0.5">

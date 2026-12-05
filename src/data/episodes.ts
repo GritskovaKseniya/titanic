@@ -12,6 +12,12 @@ export interface Episode {
   /** Vimeo video id or private-hash URL. Empty until the episode is published. */
   vimeoId: string;
   /**
+   * Instead of `vimeoId`, for an episode that plays only with an access code:
+   * the link encrypted with that code ("v1.…", from `npm run lock-video`; see
+   * utils/lockedVideo.ts). Leave `vimeoId` empty then.
+   */
+  lockedVideo?: string;
+  /**
    * This episode's poster: a path relative to public/ (e.g.
    * "posters/06-margaret-brown.jpg" — upload the file via GitHub's web UI)
    * or a full external URL. Empty until supplied — the episode row then

@@ -11,7 +11,8 @@
     "icons": "node tools/generate-theme-icons.mjs",
     "check": "node tools/check-site.mjs",
     "shot": "node tools/screenshot.mjs",
-    "measure": "node tools/measure.mjs"
+    "measure": "node tools/measure.mjs",
+    "lock-video": "node tools/lock-video.mjs"
   },
   "dependencies": {
     "firebase": "^12.19.0",
