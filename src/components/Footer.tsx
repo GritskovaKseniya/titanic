@@ -9,6 +9,14 @@ const SOCIAL_ICON: Record<string, React.ElementType> = {
   threads: AtSign,
 };
 
+// The studio behind the series, and its other sites — same strip as at the
+// foot of One Two Film's own pages.
+const STUDIO_LINKS = [
+  { label: 'Academy', url: 'https://onetwofilm.online/en' },
+  { label: 'CutPilot', url: 'https://onetwofilm.online/en/cutpilot' },
+  { label: 'Blog', url: 'https://onetwofilm.online/en/blog' },
+];
+
 export const Footer: React.FC = () => {
   const { t } = useLanguage();
   const { contactEmail, socialLinks } = useSiteSettings();
@@ -48,8 +56,25 @@ export const Footer: React.FC = () => {
             )}
           </div>
         </div>
-        <div className="border-t hairline mt-8 pt-6 text-[11px] text-ash">
-          © {year} {t.hero.title} — {t.footer.rights}
+        <div className="border-t hairline mt-8 pt-8">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <a
+              href={STUDIO_LINKS[0].url}
+              target="_blank"
+              rel="noopener"
+              className="font-heading font-semibold uppercase text-bone text-lg tracking-[0.35em] hover:text-accent transition-colors"
+            >
+              One Two Film
+            </a>
+            <nav className="flex flex-wrap gap-x-8 gap-y-2" aria-label="One Two Film">
+              {STUDIO_LINKS.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener" className="text-ash hover:text-accent transition-colors">
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+          <p className="mt-5 sm:text-right text-sm text-ash">© {year} One Two Film LLC</p>
         </div>
       </div>
     </footer>
