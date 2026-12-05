@@ -84,7 +84,11 @@ for (const theme of themes) {
         return [0, 1, 2].map((ch) => Math.round(rs.reduce((sum, r) => sum + r[ch], 0) / rs.length));
       };
       const [above, below] = [band(0, 4), band(4, 8)]; // 4 rows each side of the edge (clip starts 4px above it)
-      if (differs(above, below, 4)) fail('seam', `${tag} x=${x}: line at the hero's bottom edge, rgb(${above}) → rgb(${below})`);
+      // The right strip is over the photo itself (water glints right at the
+      // edge on some widths), so it gets more room than the plain left one;
+      // an actual line there — photo cut off by an opaque section — jumps by
+      // 20+, far past either.
+      if (differs(above, below, x < width / 2 ? 4 : 8)) fail('seam', `${tag} x=${x}: line at the hero's bottom edge, rgb(${above}) → rgb(${below})`);
       const edge = Math.round(photoBottom) - 2 - top;
       if (edge > 0 && edge < h && differs(row(edge), bg, 2)) fail('seam', `${tag} x=${x}: photo not faded out at its bottom edge, rgb(${row(edge)}) vs rgb(${bg})`);
       for (let y = h - 40; y < h; y++) {
