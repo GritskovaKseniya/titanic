@@ -10,6 +10,7 @@ import { Footer } from './components/Footer';
 import { ApproachScene } from './components/walk/ApproachScene';
 import { EntryScene } from './components/walk/EntryScene';
 import { IntroScene } from './components/walk/IntroScene';
+import { VoyageScene } from './components/walk/VoyageScene';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 
 // Firebase Auth and every admin form live in this chunk — visitors to the
@@ -94,7 +95,8 @@ const WalkPage: React.FC = () => (
       <Header variant="walk" />
       <main>
         {/* /walk = the blueprint entry; /walk?scene=approach = the earlier ship-approach prototype */}
-        {new URLSearchParams(window.location.search).get('scene') === 'approach' ? <ApproachScene /> : (
+        {new URLSearchParams(window.location.search).get('scene') === 'voyage' ? <VoyageScene /> :
+         new URLSearchParams(window.location.search).get('scene') === 'approach' ? <ApproachScene /> : (
           <>
             <IntroScene />
             <EntryScene />
