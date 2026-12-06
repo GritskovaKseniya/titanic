@@ -46,36 +46,12 @@ export const VoyageScene: React.FC = () => {
     };
   }, [episodes, knownCode]);
 
-  // how far through the night we are, for the water line on the map
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const first = document.getElementById('walk-episode-1');
-      const last = document.getElementById('walk-episode-10');
-      if (!first || !last) return;
-      const a = first.getBoundingClientRect().top + window.scrollY;
-      const b = last.getBoundingClientRect().bottom + window.scrollY;
-      setProgress(Math.min(1, Math.max(0, (window.scrollY - a) / Math.max(1, b - a - window.innerHeight))));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(read);
-    };
-    read();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-
   // the "Map" button is a way back: hide it while the map is on screen
   const [onMap, setOnMap] = useState(true);
   useEffect(() => {
     const el = document.getElementById('walk-map');
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOnMap(e.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(([e]) => setOnMap(e.isIntersecting), { threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -98,7 +74,6 @@ export const VoyageScene: React.FC = () => {
 
       <ShipMap
         names={Object.fromEntries(episodes.map((e) => [e.number, e.title[language]]))}
-        progress={progress}
         onGo={goTo}
       />
 
