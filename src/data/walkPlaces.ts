@@ -37,7 +37,7 @@ export interface WalkPlace {
 
 export const WALK_PLACES: WalkPlace[] = [
   { episode: 1, id: 'bridge', where: 'The bridge', side: 'left', depth: 0, flood: 0.00, time: '10 April, noon' },
-  { episode: 2, id: 'writing-room', where: 'First-class writing room', side: 'right', depth: 0.2, flood: 0.05, time: '12 April, evening' },
+  { episode: 2, id: 'writing-room', where: 'The à la carte restaurant', side: 'right', depth: 0.2, flood: 0.05, time: '12 April, evening' },
   { episode: 3, id: 'crew-corridor', where: 'Crew corridor', side: 'left', depth: 0.7, flood: 0.10, time: '14 April, 22:00' },
   { episode: 4, id: 'promenade-suite', where: 'Promenade suite B-52', side: 'right', depth: 0.15, flood: 0.18, time: '14 April, 23:00' },
   { episode: 5, id: 'third-class-berth', where: 'Third-class berth', side: 'left', depth: 0.9, flood: 0.30, time: '14 April, 23:40' },

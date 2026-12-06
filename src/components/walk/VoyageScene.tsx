@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useEpisodes } from '../../data/episodes';
 import { useTeam } from '../../data/team';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -11,6 +11,7 @@ import { VideoModal } from '../VideoModal';
 import { AccessCodeDialog } from '../AccessCodeDialog';
 import { OpeningScene } from './OpeningScene';
 import { Station } from './Station';
+import { ShipMap } from './ShipMap';
 
 /**
  * The voyage: the landing opens it, then one scroll leads to the next person
@@ -45,6 +46,44 @@ export const VoyageScene: React.FC = () => {
     };
   }, [episodes, knownCode]);
 
+  // how far through the night we are, for the water line on the map
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const first = document.getElementById('walk-episode-1');
+      const last = document.getElementById('walk-episode-10');
+      if (!first || !last) return;
+      const a = first.getBoundingClientRect().top + window.scrollY;
+      const b = last.getBoundingClientRect().bottom + window.scrollY;
+      setProgress(Math.min(1, Math.max(0, (window.scrollY - a) / Math.max(1, b - a - window.innerHeight))));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // the "Map" button is a way back: hide it while the map is on screen
+  const [onMap, setOnMap] = useState(true);
+  useEffect(() => {
+    const el = document.getElementById('walk-map');
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnMap(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const goTo = useCallback((episode: number) => {
+    document.getElementById(`walk-episode-${episode}`)?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   const asking = episodes.find((e) => e.number === codeFor && e.lockedVideo);
   const labels = {
     trailer: t.hero.cta,
@@ -56,6 +95,12 @@ export const VoyageScene: React.FC = () => {
   return (
     <>
       <OpeningScene />
+
+      <ShipMap
+        names={Object.fromEntries(episodes.map((e) => [e.number, e.title[language]]))}
+        progress={progress}
+        onGo={goTo}
+      />
 
       {WALK_PLACES.map((place) => {
         const ep = episodes.find((e) => e.number === place.episode);
@@ -83,6 +128,16 @@ export const VoyageScene: React.FC = () => {
       })}
 
       <CrewStation team={team} />
+
+      {/* back to the map from wherever the visitor is */}
+      <button
+        type="button"
+        hidden={onMap}
+        onClick={() => document.getElementById('walk-map')?.scrollIntoView({ behavior: 'smooth' })}
+        className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full border border-bone/20 bg-dark/80 px-5 py-2 text-[11px] uppercase tracking-[0.3em] text-bone/70 backdrop-blur transition hover:border-gold/60 hover:text-gold"
+      >
+        Map
+      </button>
 
       {playing && (
         <VideoModal
