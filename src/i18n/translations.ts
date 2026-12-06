@@ -41,6 +41,8 @@ export interface TranslationsShape {
     cta: string;
     subline: string;
     jumpLabel: string;
+    /** Into the walk-through: the same ship, entered instead of read. */
+    enterShip: string;
   };
   episodes: {
     label: string;
@@ -86,6 +88,7 @@ export const translations: Record<Language, TranslationsShape> = {
       cta: 'Watch Trailer',
       subline: 'archive · reconstruction · memory',
       jumpLabel: 'Choose an episode',
+      enterShip: 'Walk the ship',
     },
     episodes: {
       label: 'Episodes',
@@ -154,6 +157,7 @@ export const translations: Record<Language, TranslationsShape> = {
       cta: 'Смотреть трейлер',
       subline: 'архив · реконструкция · память',
       jumpLabel: 'Выберите серию',
+      enterShip: 'Пройти по кораблю',
     },
     episodes: {
       label: 'Серии',
@@ -222,6 +226,7 @@ export const translations: Record<Language, TranslationsShape> = {
       cta: 'Voir la bande-annonce',
       subline: 'archives · reconstitution · mémoire',
       jumpLabel: 'Choisir un épisode',
+      enterShip: 'Parcourir le navire',
     },
     episodes: {
       label: 'Épisodes',
@@ -290,6 +295,7 @@ export const translations: Record<Language, TranslationsShape> = {
       cta: 'Ver el tráiler',
       subline: 'archivo · reconstrucción · memoria',
       jumpLabel: 'Elige un episodio',
+      enterShip: 'Recorrer el barco',
     },
     episodes: {
       label: 'Episodios',
@@ -358,6 +364,7 @@ export const translations: Record<Language, TranslationsShape> = {
       cta: 'Trailer ansehen',
       subline: 'Archiv · Rekonstruktion · Erinnerung',
       jumpLabel: 'Folge wählen',
+      enterShip: 'Das Schiff begehen',
     },
     episodes: {
       label: 'Folgen',
@@ -426,6 +433,7 @@ export const translations: Record<Language, TranslationsShape> = {
       cta: 'Guarda il trailer',
       subline: 'archivio · ricostruzione · memoria',
       jumpLabel: 'Scegli un episodio',
+      enterShip: 'Percorrere la nave',
     },
     episodes: {
       label: 'Episodi',

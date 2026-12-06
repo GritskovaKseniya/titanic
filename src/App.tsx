@@ -95,13 +95,18 @@ const WalkPage: React.FC = () => (
       <Header variant="walk" />
       <main>
         {/* /walk = the blueprint entry; /walk?scene=approach = the earlier ship-approach prototype */}
-        {new URLSearchParams(window.location.search).get('scene') === 'voyage' ? <VoyageScene /> :
-         new URLSearchParams(window.location.search).get('scene') === 'approach' ? <ApproachScene /> : (
-          <>
-            <IntroScene />
-            <EntryScene />
-          </>
-        )}
+        {(() => {
+          // /walk is the voyage; the earlier prototypes stay reachable by name
+          const scene = new URLSearchParams(window.location.search).get('scene');
+          if (scene === 'approach') return <ApproachScene />;
+          if (scene === 'blueprint') return (
+            <>
+              <IntroScene />
+              <EntryScene />
+            </>
+          );
+          return <VoyageScene />;
+        })()}
       </main>
     </div>
   </LanguageProvider>
