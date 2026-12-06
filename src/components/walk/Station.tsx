@@ -46,11 +46,9 @@ export const Station: React.FC<StationProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const figureRef = useRef<HTMLDivElement>(null);
   const waterRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const [roomOk, setRoomOk] = useState(true);
-  const [figureOk, setFigureOk] = useState(true);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,13 +65,6 @@ export const Station: React.FC<StationProps> = ({
 
       if (roomRef.current) {
         roomRef.current.style.transform = `translate3d(0, ${-6 * p}%, 0) scale(${1.06 + 0.1 * p})`;
-      }
-      // the person separates from the wall behind them
-      if (figureRef.current) {
-        const dir = place.side === 'left' ? 1 : -1;
-        figureRef.current.style.transform =
-          `translate3d(${dir * (3 - 7 * p)}%, ${-14 * p}%, 0) scale(${1 + 0.18 * p})`;
-        figureRef.current.style.opacity = String(reduced ? 1 : 0.3 + 0.7 * a);
       }
       // the deck lists further as the night goes on — a few degrees at the
       // end; any more reads as a gimmick rather than a ship
@@ -108,12 +99,12 @@ export const Station: React.FC<StationProps> = ({
     };
   }, [place.side, place.flood]);
 
+  // the plate is the whole shot: the room and the person who belonged in it
   const room = roomOk
     ? resolveImageSrc(`walk/places/${place.id}.webp`)
-    : resolveImageSrc('walk/layers/corridor_calm.webp');
-  const figure = figureOk ? resolveImageSrc(`walk/figures/${place.id}.webp`) : resolveImageSrc(posterUrl);
+    : resolveImageSrc(posterUrl) ?? resolveImageSrc('walk/layers/corridor_calm.webp');
   const textLeft = place.side === 'left';
-  const waterHeight = 4 + place.flood * 46;
+  const waterHeight = 3 + place.flood * 16;
 
   return (
     <section
@@ -136,25 +127,6 @@ export const Station: React.FC<StationProps> = ({
             />
           </div>
 
-          <div
-            ref={figureRef}
-            className={`absolute inset-y-0 ${textLeft ? 'right-0' : 'left-0'} w-[56%] will-change-transform`}
-          >
-            {figure && (
-              <img
-                src={figure}
-                alt={name}
-                onError={() => setFigureOk(false)}
-                className="h-full w-full object-cover object-top"
-                style={{
-                  maskImage: `linear-gradient(${textLeft ? 90 : 270}deg, transparent 0%, #000 24%, #000 100%)`,
-                  WebkitMaskImage: `linear-gradient(${textLeft ? 90 : 270}deg, transparent 0%, #000 24%, #000 100%)`,
-                }}
-                draggable={false}
-              />
-            )}
-          </div>
-
           {/* the water she is taking on */}
           {place.flood > 0.12 && (
             <div
@@ -167,7 +139,7 @@ export const Station: React.FC<StationProps> = ({
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(10,22,28,0) 0%, rgba(8,18,24,.55) 20%, rgba(5,12,17,.88) 62%, rgba(3,8,12,.97) 100%)',
+                    'linear-gradient(180deg, rgba(10,22,28,0) 0%, rgba(8,18,24,.22) 35%, rgba(5,12,17,.45) 75%, rgba(3,8,12,.6) 100%)',
                 }}
               />
               {/* the line where the water meets the room, lit by whatever lamp is left */}
@@ -187,7 +159,7 @@ export const Station: React.FC<StationProps> = ({
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
-            background: `linear-gradient(180deg, rgba(18,42,58,${place.flood * 0.3}) 0%, rgba(6,16,26,${place.flood * 0.45}) 100%)`,
+            background: `linear-gradient(180deg, rgba(18,42,58,${place.flood * 0.1}) 0%, rgba(6,16,26,${place.flood * 0.16}) 100%)`,
           }}
         />
         {/* keeps the words readable without flattening the room */}
@@ -203,7 +175,7 @@ export const Station: React.FC<StationProps> = ({
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
-          style={{ background: 'radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.5) 100%)' }}
+          style={{ background: 'radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.38) 100%)' }}
         />
 
         <div className={`absolute inset-0 flex items-center ${textLeft ? 'justify-start' : 'justify-end'}`}>
