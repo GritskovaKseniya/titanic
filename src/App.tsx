@@ -7,6 +7,9 @@ import { Episodes } from './components/Episodes';
 import { About } from './components/About';
 import { Details } from './components/Details';
 import { Footer } from './components/Footer';
+import { ApproachScene } from './components/walk/ApproachScene';
+import { EntryScene } from './components/walk/EntryScene';
+import { IntroScene } from './components/walk/IntroScene';
 import { ThemeSwitcher } from './components/ThemeSwitcher';
 
 // Firebase Auth and every admin form live in this chunk — visitors to the
@@ -19,6 +22,7 @@ const AdminApp = lazy(() => import('./admin/AdminApp').then((m) => ({ default: m
 const routePath = typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') : '';
 const isAdminRoute = routePath.endsWith('/admin');
 const isReconstructionsRoute = routePath.endsWith('/reconstructions');
+const isWalkRoute = routePath.endsWith('/walk');
 
 // Arriving at the homepage with a section in the address (/titanic/#details,
 // e.g. from the header on /reconstructions): the browser tries to jump there
@@ -82,6 +86,25 @@ const ReconstructionsPage: React.FC = () => (
   </LanguageProvider>
 );
 
+// Prototype of the interactive walk-through (scroll-driven scenes). Lives on
+// its own route so the main site is untouched while it is explored.
+const WalkPage: React.FC = () => (
+  <LanguageProvider>
+    <div className="min-h-screen bg-dark text-bone font-sans overflow-clip">
+      <Header variant="walk" />
+      <main>
+        {/* /walk = the blueprint entry; /walk?scene=approach = the earlier ship-approach prototype */}
+        {new URLSearchParams(window.location.search).get('scene') === 'approach' ? <ApproachScene /> : (
+          <>
+            <IntroScene />
+            <EntryScene />
+          </>
+        )}
+      </main>
+    </div>
+  </LanguageProvider>
+);
+
 const App: React.FC = () => {
   if (isAdminRoute) {
     return (
@@ -91,6 +114,7 @@ const App: React.FC = () => {
     );
   }
   if (isReconstructionsRoute) return <ReconstructionsPage />;
+  if (isWalkRoute) return <WalkPage />;
   return <Site />;
 };
 

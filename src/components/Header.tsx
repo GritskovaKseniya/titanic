@@ -4,7 +4,8 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGES } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
-export const Header: React.FC = () => {
+/** variant "walk": just the anchor (back to the start of the walk-through) and the language switch. */
+export const Header: React.FC<{ variant?: 'site' | 'walk' }> = ({ variant = 'site' }) => {
   const { t, language, setLanguage } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -19,6 +20,25 @@ export const Header: React.FC = () => {
     { href: `${base}#details`, label: t.nav.details },
     { href: `${base}reconstructions`, label: t.nav.reconstructions },
   ];
+
+  if (variant === 'walk') {
+    return (
+      <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
+        <div className="flex items-center justify-between px-4 sm:px-6 pt-4">
+          <a
+            href={`${base}walk`}
+            aria-label="Back to the start"
+            className="pointer-events-auto group flex items-center justify-center w-11 h-11 rounded-full bg-dark/40 backdrop-blur-md border border-white/10 hover:border-accent/60 transition-colors"
+          >
+            <Anchor className="w-5 h-5 text-accent group-hover:text-goldBright transition-colors" />
+          </a>
+          <div className="pointer-events-auto">
+            <LanguageSwitcher language={language} onChange={setLanguage} round />
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 bg-dark/35 backdrop-blur-md border-b border-white/5">

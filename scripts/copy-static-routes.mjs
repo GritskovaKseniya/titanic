@@ -5,7 +5,7 @@
 // then checks the pathname client-side and renders the matching page.
 import { copyFileSync, mkdirSync } from 'node:fs';
 
-const ROUTES = ['admin', 'reconstructions'];
+const ROUTES = ['admin', 'reconstructions', 'walk'];
 
 for (const route of ROUTES) {
   mkdirSync(`dist/${route}`, { recursive: true });
