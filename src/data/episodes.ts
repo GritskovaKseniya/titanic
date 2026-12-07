@@ -11,6 +11,8 @@ export interface Episode {
   description: LocalizedText;
   /** Vimeo video id or private-hash URL. Empty until the episode is published. */
   vimeoId: string;
+  /** The episode's own trailer (Vimeo link). Empty → the walk shows no trailer button for it. */
+  trailerVimeoId?: string;
   /**
    * Instead of `vimeoId`, for an episode that plays only with an access code:
    * the link encrypted with that code ("v1.…", from `npm run lock-video`; see

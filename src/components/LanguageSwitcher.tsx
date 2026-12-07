@@ -5,7 +5,9 @@ import { Language, LANGUAGES } from '../i18n/translations';
 export const LanguageSwitcher: React.FC<{
   language: Language;
   onChange: (lang: Language) => void;
-}> = ({ language, onChange }) => {
+  /** A bare globe button (no label, no frame), for headers without a bar. */
+  round?: boolean;
+}> = ({ language, onChange, round = false }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -32,11 +34,16 @@ export const LanguageSwitcher: React.FC<{
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-1.5 text-ash hover:text-bone transition-colors text-xs font-bold uppercase rounded-full px-3 py-1.5 hover:bg-white/5"
+        aria-label={round ? 'Language' : undefined}
+        className={
+          round
+            ? 'flex items-center justify-center w-11 h-11 text-bone drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] hover:text-accent transition-colors'
+            : 'flex items-center gap-1.5 text-ash hover:text-bone transition-colors text-xs font-bold uppercase rounded-full px-3 py-1.5 hover:bg-white/5'
+        }
       >
-        <Globe className="w-4 h-4" />
-        {language}
-        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <Globe className={round ? 'w-5 h-5' : 'w-4 h-4'} />
+        {!round && language}
+        {!round && <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />}
       </button>
 
       {open && (

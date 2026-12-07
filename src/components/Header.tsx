@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { Anchor, Globe, Menu, X } from 'lucide-react';
+import { Anchor, Globe, Menu, MessageSquareQuote, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGES } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { useVoiceMode } from '../utils/voiceMode';
 
-export const Header: React.FC = () => {
+/** variant "walk": just the anchor (back to the start of the walk-through) and the language switch. */
+export const Header: React.FC<{ variant?: 'site' | 'walk' }> = ({ variant = 'site' }) => {
   const { t, language, setLanguage } = useLanguage();
+  const [voice, setVoice] = useVoiceMode();
   const [menuOpen, setMenuOpen] = useState(false);
 
   // Absolute (base-prefixed) rather than bare "#episodes" anchors: this header
@@ -19,6 +22,38 @@ export const Header: React.FC = () => {
     { href: `${base}#details`, label: t.nav.details },
     { href: `${base}reconstructions`, label: t.nav.reconstructions },
   ];
+
+  if (variant === 'walk') {
+    return (
+      <header className="fixed top-0 inset-x-0 z-40 pointer-events-none">
+        <div className="flex items-center justify-between px-4 sm:px-6 pt-4">
+          <a
+            href={`${base}walk`}
+            aria-label="Back to the start"
+            className="pointer-events-auto group flex items-center justify-center w-11 h-11 transition-colors"
+          >
+            <Anchor className="w-5 h-5 text-accent drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] group-hover:text-goldBright transition-colors" />
+          </a>
+          <div className="pointer-events-auto flex items-center">
+            {/* the heroes tell their stories themselves, in the first person */}
+            <button
+              type="button"
+              onClick={() => setVoice(!voice)}
+              aria-pressed={voice}
+              aria-label={t.walk.voice}
+              title={t.walk.voice}
+              className={`flex h-11 w-11 items-center justify-center drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors ${
+                voice ? 'text-accent' : 'text-bone/70 hover:text-bone'
+              }`}
+            >
+              <MessageSquareQuote className="h-5 w-5" strokeWidth={voice ? 2 : 1.75} />
+            </button>
+            <LanguageSwitcher language={language} onChange={setLanguage} round />
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="fixed top-0 inset-x-0 z-40 bg-dark/35 backdrop-blur-md border-b border-white/5">

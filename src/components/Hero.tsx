@@ -125,6 +125,13 @@ export const Hero: React.FC = () => {
                 {ctaContent}
               </a>
             )}
+            {/* The way into the walk-through: the same ship, entered instead of read. */}
+            <a
+              href={`${import.meta.env.BASE_URL}walk`}
+              className="inline-flex items-center gap-2 rounded-full border border-accent/50 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-accent transition hover:bg-accent/10"
+            >
+              {t.hero.enterShip ?? 'Walk the ship'}
+            </a>
           </div>
 
           {/* Gap + padding below the button: 2rem on phones, 2.5rem from sm up.
