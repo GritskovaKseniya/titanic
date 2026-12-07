@@ -138,6 +138,12 @@ export const ShipMap: React.FC<{
       const vh = window.innerHeight;
       if (rect.bottom < 0 || rect.top > vh) {
         away = true;
+        // out of sight: the next arrival is a new one, and decides afresh whether it plays
+        if (hereRef.current && stageRef.current) {
+          hereRef.current = false;
+          stageRef.current.dataset.here = 'false';
+          setHere(false);
+        }
         return;
       }
       const p = clamp(-rect.top / Math.max(1, rect.height - vh));

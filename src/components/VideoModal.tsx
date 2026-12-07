@@ -47,7 +47,14 @@ export const VideoModal: React.FC<{ video: string; title: string; onClose: () =>
     window.clearTimeout(uiTimer.current);
     uiTimer.current = window.setTimeout(() => setUiOn(false), 2500);
   };
-  useEffect(() => () => window.clearTimeout(uiTimer.current), []);
+  const closeTimer = useRef(0);
+  useEffect(
+    () => () => {
+      window.clearTimeout(uiTimer.current);
+      window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
 
@@ -61,7 +68,7 @@ export const VideoModal: React.FC<{ video: string; title: string; onClose: () =>
     }
     // the lights come back up before the player goes: the way in, backwards
     setClosing(true);
-    window.setTimeout(onClose, 550);
+    closeTimer.current = window.setTimeout(onClose, 550);
   };
 
   useEffect(() => {

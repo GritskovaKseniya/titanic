@@ -70,8 +70,11 @@ export const Smoke: React.FC = () => {
     const size = () => {
       w = c.clientWidth;
       h = c.clientHeight;
-      c.width = w;
-      c.height = h;
+      // drawn at the screen's own pixel density, so it is sharp on retina and phones
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     size();
     const ro = new ResizeObserver(size);
@@ -80,10 +83,15 @@ export const Smoke: React.FC = () => {
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (!visible) {
+        // nothing to draw: stop the loop altogether until it is back on screen
         puffs.length = 0;
         ctx.clearRect(0, 0, w, h);
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
       }
-      last = performance.now();
     });
     io.observe(c);
 

@@ -67,10 +67,10 @@ const FLICKER: Record<string, string> = {
 };
 
 const WAVES: { d: ReturnType<typeof swell>; tint: [number, Rgb, number]; top: number; s: number; bob: number; back: boolean }[] = [
-  { d: swell(16, [[3, 7, 0.4], [5, 5, 2.1], [8, 3, 4.2], [13, 1.5, 1.1]]), tint: [0.8, [24, 70, 92], 0.3], top: 0.16, s: 11, bob: 3.4, back: false },
-  { d: swell(24, [[4, 6, 1.7], [7, 4, 0.3], [11, 2.2, 5.0]]), tint: [0.5, [14, 36, 70], 0.3], top: 0.15, s: 8, bob: 2.8, back: true },
-  { d: swell(30, [[2, 6, 3.1], [6, 4.5, 1.2], [9, 2.6, 2.6], [14, 1.2, 0.5]]), tint: [1.0, [40, 52, 60], 0.15], top: 0.11, s: 14, bob: 4.2, back: false },
-  { d: swell(20, [[5, 4, 0.9], [8, 3, 3.8], [12, 1.8, 2.2]]), tint: [1.5, [120, 90, 60], 0.2], top: 0.06, s: 17, bob: 3.8, back: true },
+  { d: swell(16, [[3, 7, 0.4], [5, 5, 2.1], [8, 3, 4.2], [13, 1.5, 1.1]]), tint: [0.8, [24, 70, 92], 0.3], top: 0.21, s: 11, bob: 3.4, back: false },
+  { d: swell(24, [[4, 6, 1.7], [7, 4, 0.3], [11, 2.2, 5.0]]), tint: [0.5, [14, 36, 70], 0.3], top: 0.19, s: 8, bob: 2.8, back: true },
+  { d: swell(30, [[2, 6, 3.1], [6, 4.5, 1.2], [9, 2.6, 2.6], [14, 1.2, 0.5]]), tint: [1.0, [40, 52, 60], 0.15], top: 0.14, s: 14, bob: 4.2, back: false },
+  { d: swell(20, [[5, 4, 0.9], [8, 3, 3.8], [12, 1.8, 2.2]]), tint: [1.5, [120, 90, 60], 0.2], top: 0.08, s: 17, bob: 3.8, back: true },
 ];
 
 /** Reading speeds, characters a second. */
@@ -203,13 +203,18 @@ export const Station: React.FC<StationProps> = ({
     };
     draw();
     // keep the swell alive once there is water to move
-    const tick = place.flood > 0.12 ? window.setInterval(onScroll, 100) : 0;
+    // (only while the room is near the screen: nine rooms out of sight need no layout reads)
+    let near = true;
+    const io = new IntersectionObserver(([e]) => (near = e.isIntersecting), { rootMargin: '60% 0px' });
+    if (trackRef.current) io.observe(trackRef.current);
+    const tick = place.flood > 0.12 ? window.setInterval(() => near && onScroll(), 100) : 0;
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (tick) window.clearInterval(tick);
+      io.disconnect();
       if (raf) cancelAnimationFrame(raf);
       smooth.stop();
     };
@@ -404,6 +409,7 @@ export const Station: React.FC<StationProps> = ({
             {/* the conversation scrolls inside its own window, so a long one never pushes the page out of the frame */}
             <div
               ref={dialogRef}
+              data-wheel-own={voice ? '' : undefined}
               className={voice ? 'max-h-[50vh] overflow-y-auto overscroll-contain pr-2 [scrollbar-color:rgba(255,255,255,.22)_transparent] [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,transparent,black_22px)]' : ''}
             >
               <div ref={dialogInnerRef}>

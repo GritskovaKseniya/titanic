@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { Anchor, Globe, Menu, X } from 'lucide-react';
+import { Anchor, Globe, Menu, MessageSquareQuote, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGES } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { MessageSquareQuote } from 'lucide-react';
 import { useVoiceMode } from '../utils/voiceMode';
 
 /** variant "walk": just the anchor (back to the start of the walk-through) and the language switch. */

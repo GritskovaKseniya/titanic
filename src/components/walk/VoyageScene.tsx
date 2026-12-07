@@ -1,5 +1,5 @@
 import { ChevronDown, Map as MapIcon } from 'lucide-react';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEpisodes } from '../../data/episodes';
 import { useTeam } from '../../data/team';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -45,6 +45,14 @@ function seamTarget(dir: 1 | -1, ahead = 0.08, behind = 0.15): number | null {
 let gliding = false;
 /** After a transition ends, the wheel's own momentum (a long swipe keeps sending events) must not start the next one. */
 let coolUntil = 0;
+/** Bumped when the walk leaves the page: every move still in flight (frames, timers) sees it and stops. */
+let epoch = 0;
+const later = (fn: () => void, ms: number) => {
+  const e = epoch;
+  window.setTimeout(() => {
+    if (e === epoch) fn();
+  }, ms);
+};
 function endGlide() {
   gliding = false;
   coolUntil = Math.max(coolUntil, performance.now() + 500);
@@ -64,11 +72,11 @@ function throughDark(move: () => void) {
   if (gliding) return;
   gliding = true;
   veil(1, 500);
-  window.setTimeout(() => {
+  later(() => {
     move();
-    window.setTimeout(() => {
+    later(() => {
       veil(0, 700);
-      window.setTimeout(() => {
+      later(() => {
         endGlide();
       }, 700);
     }, 120);
@@ -95,9 +103,9 @@ function openingToAerial() {
   glideTo(openingSpan(), 2800, true, 'hold', false, () => {
     gliding = true;
     window.scrollTo({ top: aerial.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
-    window.setTimeout(() => {
+    later(() => {
       veil(0, 800);
-      window.setTimeout(() => {
+      later(() => {
         endGlide();
       }, 800);
     }, 120);
@@ -109,7 +117,7 @@ function aerialToOpening() {
   if (gliding) return;
   gliding = true;
   veil(1, 600);
-  window.setTimeout(() => {
+  later(() => {
     window.scrollTo({ top: openingSpan(), behavior: 'instant' });
     veil(0, 900);
     glideTo(0, 2800, true);
@@ -123,6 +131,7 @@ function glideTo(y: number, ms: number, lock = false, dim: boolean | 'hold' = fa
   const dist = y - start;
   const t0 = performance.now();
   let stop = false;
+  const e0 = epoch;
   const events = ['wheel', 'touchstart', 'keydown'] as const;
   const cancel = () => {
     stop = true;
@@ -133,6 +142,12 @@ function glideTo(y: number, ms: number, lock = false, dim: boolean | 'hold' = fa
   if (!lock) events.forEach((ev) => window.addEventListener(ev, cancel, { passive: true }));
   const step = (now: number) => {
     if (stop) return;
+    if (e0 !== epoch) {
+      // the walk has been left: let go of everything
+      stop = true;
+      events.forEach((ev) => window.removeEventListener(ev, cancel));
+      return;
+    }
     const k = Math.min(1, (now - t0) / ms);
     const e = soft ? 1 - Math.pow(1 - k, 3) : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     window.scrollTo({ top: start + dist * e, behavior: 'instant' });
@@ -162,6 +177,29 @@ export const VoyageScene: React.FC = () => {
   const [playing, setPlaying] = useState<{ video: string; title: string } | null>(null);
   // access-code episodes: one code opens the whole series
   const [codeFor, setCodeFor] = useState<number | null>(null);
+  // while a player or the code dialog is open the page behind it stays where it is
+  const blockRef = useRef(false);
+  blockRef.current = !!playing || codeFor !== null;
+  const blocked = !!playing || codeFor !== null;
+  // (the wheel over the player's own frame never reaches the page's handlers, so the page itself is locked as well)
+  useEffect(() => {
+    if (!blocked) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = prev;
+    };
+  }, [blocked]);
+  // leaving the walk (the browser's Back, a header link) ends every move that is still playing
+  useEffect(
+    () => () => {
+      epoch++;
+      gliding = false;
+      coolUntil = 0;
+    },
+    [],
+  );
   const [unlocked, setUnlocked] = useState<Record<number, string>>({});
   const [knownCode] = useState(() => OPEN_FOR_EVERYONE_WITH_CODE || rememberedCode());
   const [checking, setChecking] = useState(!!knownCode);
@@ -269,6 +307,13 @@ export const VoyageScene: React.FC = () => {
     };
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey) return;
+      // a player or dialog is open: the page behind it stays where it is, neither glided nor scrolled
+      if (blockRef.current) {
+        e.preventDefault();
+        return;
+      }
+      // a window with its own scroll (a hero's dialogue) keeps the wheel
+      if ((e.target as Element | null)?.closest?.('[data-wheel-own]')) return;
       if (gliding || performance.now() < coolUntil) {
         e.preventDefault();
         // the swipe is still going: keep waiting until the wheel has been quiet for a moment
@@ -313,7 +358,7 @@ export const VoyageScene: React.FC = () => {
     let touching = false;
 
     const settle = () => {
-      if (busy || touching || gliding) return;
+      if (busy || touching || gliding || blockRef.current) return;
       // touch, keys or the scrollbar left the picture part-way through the opening: finish the move
       const mapEl = document.getElementById('walk-aerial');
       if (mapEl) {
@@ -405,6 +450,7 @@ export const VoyageScene: React.FC = () => {
         ? resolveImageSrc(`walk/places/${CREW_PLACE.id}.webp`)
         : undefined;
 
+  const names = useMemo(() => Object.fromEntries(episodes.map((e) => [e.number, e.title[language]])), [episodes, language]);
   const asking = episodes.find((e) => e.number === codeFor && e.lockedVideo);
   const labels = {
     trailer: t.hero.cta,
@@ -429,7 +475,7 @@ export const VoyageScene: React.FC = () => {
       />
 
       <ShipMap
-        names={Object.fromEntries(episodes.map((e) => [e.number, e.title[language]]))}
+        names={names}
         onGo={goTo}
         team={{ label: t.details.heading, onGo: goToCrew }}
         back={{ label: t.walk.aerial.back, onGo: backToTrailer }}
