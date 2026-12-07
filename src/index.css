@@ -406,6 +406,49 @@ html {
 }
 
 /* A section seam's one-time light sweep on scroll-into-view — see SectionSeam. */
+/* Staggered arrival: children marked .reveal rise in one after another once
+   their parent says it is [data-here="true"]; they leave quickly. Timed, not
+   tied to scrolling. Set the order with --d on each child. */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 260ms ease, transform 260ms ease;
+}
+[data-here='true'] .reveal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 900ms ease var(--d, 0ms),
+    transform 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
+}
+[data-skip='true'] .reveal {
+  transition-duration: 200ms !important;
+  transition-delay: 0ms !important;
+}
+@keyframes fade-in-soft {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  [data-here='true'] .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* the map's berths: lub-dub, two quick rings and then rest (rate set where it is used) */
+@keyframes heartbeat {
+  0% { transform: scale(1); opacity: 0; }
+  8% { opacity: 0.75; }
+  28% { transform: scale(1.9); opacity: 0; }
+  36% { transform: scale(1); opacity: 0; }
+  42% { opacity: 0.6; }
+  66% { transform: scale(2.3); opacity: 0; }
+  100% { transform: scale(2.3); opacity: 0; }
+}
+
 @keyframes seam-sweep {
   0% {
     left: -20%;
@@ -573,3 +616,41 @@ html {
   border-color: rgb(var(--color-accent));
   box-shadow: 0 0 0 2px rgb(var(--color-accent)), 0 0 24px rgb(var(--color-accent) / 0.35);
 }
+
+@keyframes cinema-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes screen-in { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.95); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[cinema-in_700ms_ease-out_both\], .animate-\[screen-in_900ms_cubic-bezier\(\.2\,\.7\,\.2\,1\)_150ms_both\] { animation: none; } }
+@keyframes cinema-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes screen-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, 10px, 0) scale(.97); } }
+@keyframes water-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { [class*='animate-[water-drift'], [class*='animate-[water-bob'] { animation: none; } }
+@keyframes water-bob { 0%, 100% { transform: translate3d(0, -5px, 0); } 50% { transform: translate3d(0, 6px, 0); } }
+@keyframes heartbeat-small { 0% { transform: scale(1); opacity: 0; } 12% { opacity: .7; } 55%, 100% { transform: scale(1.35); opacity: 0; } }
+
+/* The view from above: the camera drifts a little over the deck so the frame is never dead. */
+@keyframes aerial-drift {
+  from { transform: scale(1.03) translate3d(0, 0, 0); }
+  to { transform: scale(1.09) translate3d(0, 0.6%, 0); } /* no sideways drift: the ship's centre line stays on the middle of the screen, in line with the scroll arrow */
+}
+@media (prefers-reduced-motion: reduce) {
+  .aerial-drift { animation: none !important; }
+}
+
+/* The ship's lights failing: the picture sags a little in brightness and comes back. Slow, shallow, never more than
+   about two dips a second and never to black — no flashing. Each room has its own rhythm. */
+@keyframes flk-a { 0%,30%,40%,70%,100% { filter: brightness(1) } 33% { filter: brightness(.78) } 36% { filter: brightness(.95) } 38% { filter: brightness(.74) } 73% { filter: brightness(.8) } 77% { filter: brightness(1) } }
+@keyframes flk-b { 0%,22%,40%,72%,100% { filter: brightness(1) } 27% { filter: brightness(.8) } 31% { filter: brightness(.94) } 35% { filter: brightness(.76) } 78% { filter: brightness(.86) } 84% { filter: brightness(1) } }
+@keyframes flk-c { 0%,48%,64%,84%,100% { filter: brightness(1) } 53% { filter: brightness(.74) } 57% { filter: brightness(.92) } 60% { filter: brightness(.7) } 88% { filter: brightness(.88) } 92% { filter: brightness(1) } }
+@keyframes flk-d { 0%,14%,34%,60%,100% { filter: brightness(1) } 18% { filter: brightness(.82) } 24% { filter: brightness(.96) } 44% { filter: brightness(.72) } 49% { filter: brightness(.9) } 53% { filter: brightness(.78) } 66% { filter: brightness(1) } }
+@keyframes flk-e { 0%,18%,52%,82%,100% { filter: brightness(1) } 24% { filter: brightness(.84) } 30% { filter: brightness(.7) } 38% { filter: brightness(.96) } 58% { filter: brightness(.82) } 90% { filter: brightness(.9) } }
+.flk-a { animation: flk-a 9s ease-in-out infinite; }
+.flk-b { animation: flk-b 11.5s ease-in-out infinite; }
+.flk-c { animation: flk-c 8s ease-in-out infinite; }
+.flk-d { animation: flk-d 13s ease-in-out infinite; }
+.flk-e { animation: flk-e 10s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .flk-a, .flk-b, .flk-c, .flk-d, .flk-e { animation: none; } }
+
+@keyframes orb-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,164,85,.0), 0 0 18px rgba(212,164,85,.18); } 50% { box-shadow: 0 0 0 6px rgba(212,164,85,.08), 0 0 34px rgba(212,164,85,.4); } }
+
+/* Entered from below: the staggered arrival is already over. */
+[data-here='true'][data-instant='true'] .reveal { transition-duration: 0ms; transition-delay: 0ms; }

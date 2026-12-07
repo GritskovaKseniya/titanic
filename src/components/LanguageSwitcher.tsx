@@ -5,7 +5,7 @@ import { Language, LANGUAGES } from '../i18n/translations';
 export const LanguageSwitcher: React.FC<{
   language: Language;
   onChange: (lang: Language) => void;
-  /** A round, semi-transparent globe button (no label), for headers without a bar. */
+  /** A bare globe button (no label, no frame), for headers without a bar. */
   round?: boolean;
 }> = ({ language, onChange, round = false }) => {
   const [open, setOpen] = useState(false);
@@ -37,7 +37,7 @@ export const LanguageSwitcher: React.FC<{
         aria-label={round ? 'Language' : undefined}
         className={
           round
-            ? 'flex items-center justify-center w-11 h-11 rounded-full bg-dark/40 backdrop-blur-md border border-white/10 text-bone hover:text-accent hover:border-accent/60 transition-colors'
+            ? 'flex items-center justify-center w-11 h-11 text-bone drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] hover:text-accent transition-colors'
             : 'flex items-center gap-1.5 text-ash hover:text-bone transition-colors text-xs font-bold uppercase rounded-full px-3 py-1.5 hover:bg-white/5'
         }
       >

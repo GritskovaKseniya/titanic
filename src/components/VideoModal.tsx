@@ -32,15 +32,36 @@ export const VideoModal: React.FC<{ video: string; title: string; onClose: () =>
   const modalRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const enteredFullscreen = useRef(false);
-  const embed = buildVimeoEmbed(video, ios ? { playsinline: '0' } : { autoplay: '1' });
+  // only play, volume, settings and fullscreen stay on the player (some switches are Vimeo Pro features)
+  const bare = { like: '0', watchlater: '0', share: '0', speed: '0', pip: '0', transcript: '0', vimeo_logo: '0', chromecast: '0', airplay: '0' };
+  const embed = buildVimeoEmbed(video, { ...bare, ...(ios ? { playsinline: '0' } : { autoplay: '1' }) });
+
+  // desktop: the player's own buttons stay away until the mouse moves (a cursor resting on the
+  // player from the click that opened it would keep them up); a still film starts clean
+  const [mouseWoke, setMouseWoke] = useState(false);
+  // the ✕ shows with the player's own buttons: on movement, gone again after a still moment
+  const [uiOn, setUiOn] = useState(false);
+  const uiTimer = useRef(0);
+  const wake = () => {
+    setUiOn(true);
+    window.clearTimeout(uiTimer.current);
+    uiTimer.current = window.setTimeout(() => setUiOn(false), 2500);
+  };
+  useEffect(() => () => window.clearTimeout(uiTimer.current), []);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
 
   const close = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
     if (enteredFullscreen.current) {
       enteredFullscreen.current = false;
       screen.orientation?.unlock?.();
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
-    onClose();
+    // the lights come back up before the player goes: the way in, backwards
+    setClosing(true);
+    window.setTimeout(onClose, 550);
   };
 
   useEffect(() => {
@@ -134,14 +155,14 @@ export const VideoModal: React.FC<{ video: string; title: string; onClose: () =>
   let overlay: React.ReactElement;
   if (touch && ios) {
     overlay = (
-      <div ref={modalRef} className="fixed inset-0 z-[100] bg-black overscroll-contain flex items-center justify-center">
+      <div ref={modalRef} className={`fixed inset-0 z-[100] bg-black overscroll-contain flex items-center justify-center ${closing ? 'animate-[cinema-out_550ms_ease-in_both]' : 'animate-[cinema-in_700ms_ease-out_both]'}`}>
         {closeButton('absolute top-3 right-3 z-10 rounded-full bg-black/60 p-2')}
         <div className="w-full max-w-[calc(100dvh*16/9)]">{player}</div>
       </div>
     );
   } else if (touch) {
     overlay = (
-      <div ref={modalRef} className="fixed inset-0 z-[100] bg-black overscroll-contain">
+      <div ref={modalRef} className={`fixed inset-0 z-[100] bg-black overscroll-contain ${closing ? 'animate-[cinema-out_550ms_ease-in_both]' : 'animate-[cinema-in_700ms_ease-out_both]'}`}>
         {/* The "stage" fills the screen; held upright it's swapped to
             screen-height × screen-width and turned 90°, so the video and the
             ✕ read as landscape. The video is the largest 16:9 that fits. */}
@@ -155,12 +176,39 @@ export const VideoModal: React.FC<{ video: string; title: string; onClose: () =>
       </div>
     );
   } else {
+    // Desktop: the house lights go down. A dark room with a faint warm pool of light
+    // behind the screen, and the picture itself a little larger, rising into place.
     overlay = (
-      <div ref={modalRef} className="fixed inset-0 z-[100] bg-black/85 p-4 sm:p-8 flex items-center justify-center" onClick={close}>
+      <div
+        ref={modalRef}
+        className={`fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8 ${closing ? 'animate-[cinema-out_550ms_ease-in_both]' : 'animate-[cinema-in_700ms_ease-out_both]'}`}
+        style={{ background: 'radial-gradient(ellipse 80% 70% at 50% 46%, rgba(34,24,14,.96) 0%, rgba(4,3,2,.99) 62%, #000 100%)' }}
+        onClick={close}
+        onMouseMove={wake}
+      >
         {/* Width also capped by height (16:9), leaving room for the ✕ above. */}
-        <div className="relative w-full max-w-[min(56rem,calc((100dvh-6rem)*16/9))]" onClick={(e) => e.stopPropagation()}>
-          {closeButton('absolute -top-10 right-0')}
-          {player}
+        <div
+          className={`relative w-full max-w-[min(88rem,calc((100dvh-5rem)*16/9))] ${closing ? 'animate-[screen-out_450ms_ease-in_both]' : 'animate-[screen-in_900ms_cubic-bezier(.2,.7,.2,1)_150ms_both]'}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* light from the screen spilling onto the dark room */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-10 -z-10 rounded-[3rem] opacity-70 blur-3xl"
+            style={{ background: 'radial-gradient(ellipse at center, rgba(226,194,136,.22), rgba(226,194,136,0) 70%)' }}
+          />
+          {closeButton(`absolute -top-10 right-0 transition-opacity duration-500 focus-visible:opacity-100 ${uiOn ? 'opacity-70 hover:opacity-100' : 'opacity-0'}`)}
+          <div className="relative [&>div]:border-0 [&>div]:shadow-[0_30px_120px_rgba(0,0,0,.95),0_0_0_1px_rgba(255,255,255,.04)]">{player}
+            {!mouseWoke && (
+              <div
+                aria-hidden
+                className="absolute inset-0 z-10"
+                onMouseMove={() => setMouseWoke(true)}
+                onMouseDown={() => setMouseWoke(true)}
+                onWheel={() => setMouseWoke(true)}
+              />
+            )}
+          </div>
         </div>
       </div>
     );

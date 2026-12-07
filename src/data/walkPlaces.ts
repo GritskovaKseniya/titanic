@@ -53,3 +53,22 @@ export const CREW_PLACE = { id: 'boat-deck-dawn', where: 'Boat deck, dawn' };
 
 export const placeOf = (episode: number): WalkPlace | undefined =>
   WALK_PLACES.find((p) => p.episode === episode);
+
+/** The words a place's name and hour are shown in, taken from the language's `walk` strings. */
+export interface WalkWords {
+  aprilOf: string;
+  noon: string;
+  evening: string;
+  places: Record<string, string>;
+}
+
+/** The place's name in the visitor's language (English when a translation is missing). */
+export const placeName = (place: WalkPlace, w: WalkWords) => w.places[place.id] ?? place.where;
+
+/** "14 April, 23:00" in the visitor's language; `time` is stored as English: "<day> April, <hour | noon | evening>". */
+export const placeTime = (place: WalkPlace, w: WalkWords) => {
+  const m = /^(\d+) April, (.+)$/.exec(place.time);
+  if (!m) return place.time;
+  const at = m[2] === 'noon' ? w.noon : m[2] === 'evening' ? w.evening : m[2];
+  return `${w.aprilOf.replace('{d}', m[1])}, ${at}`;
+};

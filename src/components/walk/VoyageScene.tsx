@@ -1,3 +1,4 @@
+import { ChevronDown, Map as MapIcon } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useEpisodes } from '../../data/episodes';
 import { useTeam } from '../../data/team';
@@ -10,8 +11,141 @@ import { forgetCode, rememberCode, rememberedCode, unlockAll } from '../../utils
 import { VideoModal } from '../VideoModal';
 import { AccessCodeDialog } from '../AccessCodeDialog';
 import { OpeningScene } from './OpeningScene';
+import { AerialScene } from './AerialScene';
 import { Station } from './Station';
-import { ShipMap } from './ShipMap';
+import { ShipMap, jumpToMap, mapScrollTop } from './ShipMap';
+
+const SCENES = ['walk-aerial', 'walk-map', ...WALK_PLACES.map((p) => `walk-episode-${p.episode}`), 'walk-crew'];
+
+/**
+ * Where the page should travel to when the visitor leaves a scene at a seam, or null
+ * when they are still inside one. Like the opening into the map, each seam is one
+ * timed move to where the next scene begins to speak — not a scroll across a join.
+ * `ahead` is how early a downward move starts, in screen heights.
+ */
+function seamTarget(dir: 1 | -1, ahead = 0.08, behind = 0.15): number | null {
+  const vh = window.innerHeight;
+  const top = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY;
+  for (let i = 0; i < SCENES.length - 1; i++) {
+    const a = document.getElementById(SCENES[i]);
+    const b = document.getElementById(SCENES[i + 1]);
+    if (!a || !b) continue;
+    const seam = a.getBoundingClientRect().bottom;
+    if (dir > 0 && seam > vh * 0.01 && seam < vh * (1 + ahead)) {
+      return top(b) + (b.id.startsWith('walk-episode') ? 0.08 * (b.offsetHeight - vh) : 0);
+    }
+    if (dir < 0 && seam < vh && seam > -vh * behind) {
+      return a.id === 'walk-map' ? mapScrollTop(0) ?? window.scrollY + seam - vh : top(a) + 0.3 * (a.offsetHeight - vh);
+    }
+  }
+  return null;
+}
+
+/** True while a locked glide (the opening's zoom into the map) is playing. */
+let gliding = false;
+/** After a transition ends, the wheel's own momentum (a long swipe keeps sending events) must not start the next one. */
+let coolUntil = 0;
+function endGlide() {
+  gliding = false;
+  coolUntil = Math.max(coolUntil, performance.now() + 500);
+}
+
+/** Scrolls to `y` over `ms` with an ease in and out; the visitor's own wheel, touch or key takes over. */
+/** The dark that a long jump goes through; set from the VoyageScene once it is on the page. */
+let veilEl: HTMLDivElement | null = null;
+const veil = (opacity: number, ms: number) => {
+  if (!veilEl) return;
+  veilEl.style.transition = ms ? `opacity ${ms}ms ease-in-out` : 'none';
+  veilEl.style.opacity = String(opacity);
+};
+
+/** A jump across the walk: the screen goes dark, `move` happens in the dark, and the light comes back on the other side. */
+function throughDark(move: () => void) {
+  if (gliding) return;
+  gliding = true;
+  veil(1, 500);
+  window.setTimeout(() => {
+    move();
+    window.setTimeout(() => {
+      veil(0, 700);
+      window.setTimeout(() => {
+        endGlide();
+      }, 700);
+    }, 120);
+  }, 550);
+}
+
+/** From the view above into the map: no camera move, just the dark — it comes up, the page is on the map when it lifts. */
+function zoomIntoMap() {
+  const map = document.getElementById('walk-map');
+  if (gliding || !map) return;
+  throughDark(() => window.scrollTo({ top: map.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
+}
+
+/** Scroll distance of the opening's own zoom (its track less one screen); the view from above begins one screen after it. */
+const openingSpan = () => {
+  const o = document.getElementById('walk-opening');
+  return o ? o.offsetHeight - window.innerHeight : 0;
+};
+
+/** 1 → 2: the camera closes in on the ship, the screen goes black, and the view from above is there when it lifts. */
+function openingToAerial() {
+  const aerial = document.getElementById('walk-aerial');
+  if (gliding || !aerial) return;
+  glideTo(openingSpan(), 2800, true, 'hold', false, () => {
+    gliding = true;
+    window.scrollTo({ top: aerial.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    window.setTimeout(() => {
+      veil(0, 800);
+      window.setTimeout(() => {
+        endGlide();
+      }, 800);
+    }, 120);
+  });
+}
+
+/** 2 → 1: the screen goes black, and the camera pulls back out of the ship as the light returns. */
+function aerialToOpening() {
+  if (gliding) return;
+  gliding = true;
+  veil(1, 600);
+  window.setTimeout(() => {
+    window.scrollTo({ top: openingSpan(), behavior: 'instant' });
+    veil(0, 900);
+    glideTo(0, 2800, true);
+  }, 650);
+}
+
+/** `soft`: leaves at once and slows into place (a nudge of the wheel is answered right away); otherwise it eases in and out. */
+function glideTo(y: number, ms: number, lock = false, dim: boolean | 'hold' = false, soft = false, done?: () => void) {
+  if (lock) gliding = true;
+  const start = window.scrollY;
+  const dist = y - start;
+  const t0 = performance.now();
+  let stop = false;
+  const events = ['wheel', 'touchstart', 'keydown'] as const;
+  const cancel = () => {
+    stop = true;
+    if (lock) endGlide();
+    events.forEach((ev) => window.removeEventListener(ev, cancel));
+  };
+  // a locked glide is a transition the visitor watches through: their own input waits
+  if (!lock) events.forEach((ev) => window.addEventListener(ev, cancel, { passive: true }));
+  const step = (now: number) => {
+    if (stop) return;
+    const k = Math.min(1, (now - t0) / ms);
+    const e = soft ? 1 - Math.pow(1 - k, 3) : k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    window.scrollTo({ top: start + dist * e, behavior: 'instant' });
+    // the screen darkens as the camera closes in, and lifts on arrival
+    if (dim) veil(k < 1 ? Math.min(1, Math.max(0, (k - 0.5) / 0.4)) ** 1.6 : dim === 'hold' ? 1 : 0, k < 1 ? 0 : dim === 'hold' ? 0 : 900);
+    if (k < 1) requestAnimationFrame(step);
+    else {
+      cancel();
+      done?.();
+    }
+  };
+  requestAnimationFrame(step);
+}
 
 /**
  * The voyage: the landing opens it, then one scroll leads to the next person
@@ -46,19 +180,230 @@ export const VoyageScene: React.FC = () => {
     };
   }, [episodes, knownCode]);
 
-  // the "Map" button is a way back: hide it while the map is on screen
-  const [onMap, setOnMap] = useState(true);
+  // which station the visitor is standing in (null: the crew, or none)
+  const [current, setCurrent] = useState<number | null>(null);
+
+  // which part of the walk is on screen: the opening, or the map (the map has
+  // its own caption, so neither shows the scroll cue; neither needs a way back)
+  const [onOpening, setOnOpening] = useState(true);
+  const [onMap, setOnMap] = useState(false);
+  const [onAerial, setOnAerial] = useState(false);
+  // the opening has played (or been skipped): only then does the arrow show there
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    const el = document.getElementById('walk-map');
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOnMap(e.isIntersecting), { threshold: 0 });
-    io.observe(el);
+    // which scene holds the middle of the screen (by position: edge-touching neighbours must not count)
+    const holds = (id: string) => {
+      const r = document.getElementById(id)?.getBoundingClientRect();
+      const mid = window.innerHeight / 2;
+      return !!r && r.top <= mid && r.bottom > mid;
+    };
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      setOnOpening(holds('walk-opening'));
+      setOnAerial(holds('walk-aerial'));
+      setOnMap(holds('walk-map'));
+    };
+    const onMove = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    return () => {
+      window.removeEventListener('scroll', onMove);
+      window.removeEventListener('resize', onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+  // the crew is the end of the road: nothing further to scroll to
+  const onCrew = !onOpening && !onAerial && !onMap && current === null;
+  const cueVisible = !onMap && !onCrew && (ready || !onOpening);
+  const mapLinkVisible = !onMap && !onOpening && !onAerial;
+
+  // The rooms are big pictures the browser would otherwise decode the first time
+  // each scrolls into view — a hitch at every seam. Decode them in the background,
+  // one at a time, once the opening has had the screen to itself.
+  useEffect(() => {
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('main section img'));
+      for (const img of imgs) {
+        if (cancelled) return;
+        try {
+          await img.decode();
+        } catch {
+          /* a missing plate falls back on its own */
+        }
+        await new Promise((r) => window.setTimeout(r, 120));
+      }
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  useEffect(() => {
+    const ids = [...WALK_PLACES.map((p) => `walk-episode-${p.episode}`), 'walk-crew'];
+    const els = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          setCurrent(e.target.id === 'walk-crew' ? null : Number(e.target.id.replace('walk-episode-', '')));
+        }),
+      { rootMargin: '-50% 0px -50% 0px' }, // whichever crosses the middle of the screen
+    );
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
-  const goTo = useCallback((episode: number) => {
-    document.getElementById(`walk-episode-${episode}`)?.scrollIntoView({ behavior: 'smooth' });
+  // The opening does not scroll with the wheel: the picture stays as it is until the
+  // visitor moves on, and then the camera pushes in on the ship all the way to the map
+  // as one timed move (and pulls back the same way going up).
+  useEffect(() => {
+    const mapTop = () => {
+      const m = document.getElementById('walk-aerial');
+      return m ? m.getBoundingClientRect().top + window.scrollY : 0;
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return;
+      if (gliding || performance.now() < coolUntil) {
+        e.preventDefault();
+        // the swipe is still going: keep waiting until the wheel has been quiet for a moment
+        coolUntil = Math.max(coolUntil, performance.now() + 350);
+        return;
+      }
+      const y = window.scrollY;
+      const end = mapTop();
+      if (e.deltaY > 0 && y < end - 2) {
+        e.preventDefault();
+        openingToAerial();
+      } else if (e.deltaY < 0 && y > 0 && y <= end + 1) {
+        e.preventDefault();
+        if (y >= end - 2) aerialToOpening();
+        else glideTo(0, 2800, true);
+      } else if (e.deltaY > 0 && (document.getElementById('walk-aerial')?.getBoundingClientRect().top ?? 1e9) > -window.innerHeight * 0.3 && (document.getElementById('walk-aerial')?.getBoundingClientRect().top ?? 1e9) < window.innerHeight * 0.3) {
+        e.preventDefault();
+        zoomIntoMap();
+      } else if (e.deltaY !== 0) {
+        const t = seamTarget(e.deltaY > 0 ? 1 : -1);
+        if (t !== null && Math.abs(t - y) > 4) {
+          e.preventDefault();
+          // up from the map to the view with the trailer: through the dark, like the way down
+          const aerialTop = document.getElementById('walk-aerial');
+          if (e.deltaY < 0 && aerialTop && Math.abs(t - (aerialTop.getBoundingClientRect().top + window.scrollY)) < 2) {
+            throughDark(() => window.scrollTo({ top: t, behavior: 'instant' }));
+          } else glideTo(t, 1400, true, false, true);
+        }
+      }
+    };
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
   }, []);
+
+  // With touch, keys or the scrollbar (the wheel is handled above): if the visitor lets go
+  // with two scenes half on screen, the page finishes the move.
+  useEffect(() => {
+    let timer = 0;
+    let last = window.scrollY;
+    let dir = 1;
+    let busy = false;
+    let touching = false;
+
+    const settle = () => {
+      if (busy || touching || gliding) return;
+      // touch, keys or the scrollbar left the picture part-way through the opening: finish the move
+      const mapEl = document.getElementById('walk-aerial');
+      if (mapEl) {
+        const end = mapEl.getBoundingClientRect().top + window.scrollY;
+        const y = window.scrollY;
+        if (y > 4 && y < end - 4) {
+          busy = true;
+          if (dir > 0) openingToAerial();
+          else glideTo(0, 1800);
+          window.setTimeout(() => {
+            busy = false;
+            window.clearTimeout(timer);
+            timer = window.setTimeout(settle, 140);
+          }, 1900);
+          return;
+        }
+      }
+      // touch, keys or the scrollbar left two scenes half on screen: finish the move
+      const t = seamTarget(dir > 0 ? 1 : -1, -0.01, 0);
+      if (t !== null && Math.abs(t - window.scrollY) > 4) {
+        busy = true;
+        glideTo(t, 1300, false, false, true);
+        window.setTimeout(() => {
+          busy = false;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(settle, 140);
+        }, 1400);
+      }
+    };
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y !== last) {
+        dir = y > last ? 1 : -1;
+        last = y;
+      }
+      if (busy) return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 80);
+    };
+    const down = () => (touching = true);
+    const up = () => {
+      touching = false;
+      onScroll();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('touchstart', down, { passive: true });
+    window.addEventListener('touchend', up, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('touchstart', down);
+      window.removeEventListener('touchend', up);
+    };
+  }, []);
+
+  // from the map straight to a person, standing where their words arrive
+  const goTo = useCallback((episode: number) => {
+    const el = document.getElementById(`walk-episode-${episode}`);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY + 0.3 * (el.offsetHeight - window.innerHeight);
+    throughDark(() => window.scrollTo({ top, behavior: 'instant' }));
+  }, []);
+
+  // from the map to the people who made it: the screen goes dark, the page is already there when it lifts
+  const goToCrew = useCallback(() => {
+    const el = document.getElementById('walk-crew');
+    if (!el) return;
+    throughDark(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
+  }, []);
+
+  // from the map up to the view with the trailer
+  const backToTrailer = useCallback(() => {
+    const el = document.getElementById('walk-aerial');
+    if (el) throughDark(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
+  }, []);
+
+  // and back: the map at the hour that person was reached
+  const backToMap = useCallback(() => {
+    const i = WALK_PLACES.findIndex((p) => p.episode === current);
+    throughDark(() => jumpToMap(i >= 0 ? i : current === null ? null : 0));
+  }, [current]);
+
+  const nextPlate = onOpening || onMap ? WALK_PLACES[0] : current === null ? undefined : WALK_PLACES.find((p) => p.episode === current + 1);
+  const warmNext = onOpening
+    ? undefined
+    : nextPlate
+      ? resolveImageSrc(`walk/places/${nextPlate.id}.webp`)
+      : current === WALK_PLACES.length
+        ? resolveImageSrc(`walk/places/${CREW_PLACE.id}.webp`)
+        : undefined;
 
   const asking = episodes.find((e) => e.number === codeFor && e.lockedVideo);
   const labels = {
@@ -70,11 +415,24 @@ export const VoyageScene: React.FC = () => {
 
   return (
     <>
-      <OpeningScene />
+      <OpeningScene onReady={() => setReady(true)} />
+      <AerialScene onTrailer={(video, title) => setPlaying({ video, title })} />
+
+      {/* the dark a jump across the whole walk goes through */}
+      <div
+        ref={(el) => {
+          veilEl = el;
+        }}
+        aria-hidden
+        style={{ opacity: 0 }}
+        className="pointer-events-none fixed inset-0 z-[90] bg-dark"
+      />
 
       <ShipMap
         names={Object.fromEntries(episodes.map((e) => [e.number, e.title[language]]))}
         onGo={goTo}
+        team={{ label: t.details.heading, onGo: goToCrew }}
+        back={{ label: t.walk.aerial.back, onGo: backToTrailer }}
       />
 
       {WALK_PLACES.map((place) => {
@@ -104,15 +462,74 @@ export const VoyageScene: React.FC = () => {
 
       <CrewStation team={team} />
 
-      {/* back to the map from wherever the visitor is */}
-      <button
-        type="button"
-        hidden={onMap}
-        onClick={() => document.getElementById('walk-map')?.scrollIntoView({ behavior: 'smooth' })}
-        className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 rounded-full border border-bone/20 bg-dark/80 px-5 py-2 text-[11px] uppercase tracking-[0.3em] text-bone/70 backdrop-blur transition hover:border-gold/60 hover:text-gold"
-      >
-        Map
-      </button>
+      {/* a way on (an arrow; its words appear on hover) and a quiet way back to the blueprint */}
+      {cueVisible && (
+        <button
+          type="button"
+          aria-label={t.walk.scroll}
+          onClick={() => {
+            // from the opening the arrow carries the visitor into the view from above,
+            // the ship growing as they go; from there it is a step on to the map
+            const aerial = document.getElementById('walk-aerial');
+            const map = document.getElementById('walk-map');
+            // (by geometry: a section touching the screen's edge counts as "on screen" for the observers)
+            const aerialAt = aerial ? aerial.getBoundingClientRect().top : Infinity;
+            if (aerial && aerialAt > window.innerHeight * 0.5) openingToAerial();
+            else if (aerial && map && aerialAt > -window.innerHeight * 0.5) {
+              zoomIntoMap();
+            } else {
+              // from a station: the same slow move the wheel makes at a seam, to where the next one begins to speak
+              const mid = window.innerHeight / 2;
+              const here = WALK_PLACES.find((p) => {
+                const r = document.getElementById(`walk-episode-${p.episode}`)?.getBoundingClientRect();
+                return !!r && r.top <= mid && r.bottom > mid;
+              });
+              const at = here ? here.episode : current;
+              const next = document.getElementById(at === null || at >= WALK_PLACES.length ? 'walk-crew' : `walk-episode-${at + 1}`);
+              if (next) {
+                const vh = window.innerHeight;
+                const top = next.getBoundingClientRect().top + window.scrollY + (next.id.startsWith('walk-episode') ? 0.08 * (next.offsetHeight - vh) : 0);
+                if (!gliding) glideTo(top, 1500, true, false, true);
+              }
+            }
+            (document.activeElement as HTMLElement | null)?.blur();
+          }}
+          className="group fixed bottom-0 left-1/2 z-40 flex outline-none focus:outline-none -translate-x-1/2 animate-[fade-in-soft_900ms_ease-out_both] flex-col items-center gap-2"
+        >
+          <span className="pointer-events-none whitespace-nowrap text-[11px] uppercase tracking-[0.3em] text-bone/80 opacity-0 transition duration-300 [text-shadow:0_1px_8px_rgba(0,0,0,.8)] group-hover:opacity-100 group-focus-visible:opacity-100">
+            {t.walk.scroll}
+          </span>
+          <ChevronDown
+            size={28}
+            strokeWidth={1.25}
+            style={{ animationDuration: '2.6s' }}
+            className="animate-bounce text-bone/70 drop-shadow-[0_1px_6px_rgba(0,0,0,.8)] transition group-hover:text-gold"
+          />
+        </button>
+      )}
+      {mapLinkVisible && (
+        <button
+          type="button"
+          onClick={backToMap}
+          aria-label={t.walk.backToMap}
+          className="group fixed bottom-7 left-6 z-40 inline-flex items-center gap-2 py-2 text-[11px] uppercase tracking-[0.3em] text-bone/60 transition hover:text-gold sm:left-10"
+        >
+          <MapIcon size={15} strokeWidth={1.25} />
+          {t.walk.map}
+        </button>
+      )}
+
+      {/* the next room's picture, drawn invisibly ahead of the visitor, so it is already painted when it scrolls in */}
+      {warmNext && (
+        <img
+          key={warmNext}
+          src={warmNext}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="pointer-events-none fixed inset-0 z-0 h-screen w-screen object-cover opacity-[0.004]"
+        />
+      )}
 
       {playing && (
         <VideoModal
@@ -171,7 +588,7 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
   }, []);
 
   return (
-    <section ref={trackRef} aria-label="The crew" style={{ height: '200vh' }} className="relative">
+    <section ref={trackRef} id="walk-crew" aria-label="The crew" style={{ height: '100vh' }} className="relative">
       <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-dark">
         <div ref={plateRef} className="absolute inset-0 will-change-transform">
           <img
@@ -189,7 +606,7 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
         />
 
         <div className="relative mx-auto w-full max-w-6xl px-6 sm:px-10">
-          <p className="text-xs uppercase tracking-[0.42em] text-gold/80">{CREW_PLACE.where}</p>
+          <p className="text-xs uppercase tracking-[0.42em] text-gold/80">{t.walk.crewWhere}</p>
           <h2 className="mt-3 font-display text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">
             {t.details.heading}
           </h2>

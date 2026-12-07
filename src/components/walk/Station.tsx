@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Play, Lock } from 'lucide-react';
 import { resolveImageSrc } from '../../utils/publicUrl';
-import { WalkPlace } from '../../data/walkPlaces';
+import { movingUp } from '../../utils/walkDirection';
+import { WalkPlace, placeName, placeTime } from '../../data/walkPlaces';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { WALK_VOICES } from '../../data/walkVoices';
+import { useVoiceMode } from '../../utils/voiceMode';
+import { createSmoother } from '../../utils/smoothScroll';
+import { SkipButton, Typed, typingPlan } from './Typed';
 
 /**
  * One stop of the walk: a room, the person who belonged in it, and the two
@@ -20,6 +26,55 @@ import { WalkPlace } from '../../data/walkPlaces';
  * episode poster, so the structure can be walked before the art is finished.
  */
 
+/**
+ * A choppy swell: several sines of different length laid over each other, so no two crests are
+ * alike. Every harmonic divides 600 evenly, so the 1200-wide path joins itself at its half and
+ * can slide without a seam. The path runs from the crest down to the bottom edge.
+ */
+function swell(base: number, parts: [harmonic: number, amp: number, phase: number][]) {
+  const pts: string[] = [];
+  for (let x = 0; x <= 1200; x += 10) {
+    let y = base;
+    for (const [k, amp, ph] of parts) y += amp * Math.sin(((2 * Math.PI * k) / 600) * x + ph);
+    pts.push(`${x} ${y.toFixed(1)}`);
+  }
+  const line = `M${pts.join(' L')}`;
+  return { line, area: `${line} V100 H0 Z` };
+}
+
+type Rgb = [number, number, number];
+/** The room's own colour at the waterline, from the bottom of its plate (a dark neutral until it is read). */
+const NEUTRAL: Rgb = [30, 38, 44];
+/** A wave layer's colour: the room's colour brightened by `k`, pulled `t` of the way toward `toward`. */
+const tinted = (room: Rgb, [k, toward, t]: [number, Rgb, number]) =>
+  room.map((v, i) => Math.round(Math.min(255, v * k) * (1 - t) + toward[i] * t)).join(',');
+
+/**
+ * Layers of different colours, each very see-through: where they overlap the water takes on a
+ * depth no single tint has. `rgb` is the layer's colour, `top` its strength in the body of the wave (it
+ * thins out toward the crest), `s` the seconds one drift takes, `bob` the rise and fall.
+ */
+/** The questions already asked in each room (by episode), kept until the page is reloaded. */
+const SAVED_DIALOGUES: Record<number, number[]> = {};
+
+/** Rooms where the ship's lights have begun to fail, each with its own slow, soft rhythm (see index.css). Never a hard flash. */
+const FLICKER: Record<string, string> = {
+  'third-class-berth': 'flk-a',
+  'grand-staircase': 'flk-d',
+  'second-class-cabin': 'flk-b',
+  'smoking-room': 'flk-c',
+  'first-class-cabin': 'flk-e',
+};
+
+const WAVES: { d: ReturnType<typeof swell>; tint: [number, Rgb, number]; top: number; s: number; bob: number; back: boolean }[] = [
+  { d: swell(16, [[3, 7, 0.4], [5, 5, 2.1], [8, 3, 4.2], [13, 1.5, 1.1]]), tint: [0.8, [24, 70, 92], 0.3], top: 0.16, s: 11, bob: 3.4, back: false },
+  { d: swell(24, [[4, 6, 1.7], [7, 4, 0.3], [11, 2.2, 5.0]]), tint: [0.5, [14, 36, 70], 0.3], top: 0.15, s: 8, bob: 2.8, back: true },
+  { d: swell(30, [[2, 6, 3.1], [6, 4.5, 1.2], [9, 2.6, 2.6], [14, 1.2, 0.5]]), tint: [1.0, [40, 52, 60], 0.15], top: 0.11, s: 14, bob: 4.2, back: false },
+  { d: swell(20, [[5, 4, 0.9], [8, 3, 3.8], [12, 1.8, 2.2]]), tint: [1.5, [120, 90, 60], 0.2], top: 0.06, s: 17, bob: 3.8, back: true },
+];
+
+/** Reading speeds, characters a second. */
+const CPS = { line: 40, name: 22, body: 42 };
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** 0 at the edges of the station, 1 while it holds the frame. */
 const arrival = (p: number) => clamp01(p / 0.3) * clamp01((1 - p) / 0.25);
@@ -43,16 +98,73 @@ export interface StationProps {
 export const Station: React.FC<StationProps> = ({
   place, number, name, role, description, posterUrl, video, trailer, locked, labels, onPlay, onAskCode,
 }) => {
+  const { t, language } = useLanguage();
+  const [voiceOn] = useVoiceMode();
+  // in "their own words" mode a hero who has a conversation greets the visitor, then answers the
+  // questions they pick; one without keeps the usual text
+  const voice = voiceOn ? WALK_VOICES[number] : undefined;
+  // the questions asked so far, in order: the conversation stays on screen, the newest answer being typed
+  const [history, setHistory] = useState<number[]>(() => SAVED_DIALOGUES[number] ?? []);
+  // the conversation is kept for the rest of the visit: leaving the room, or switching the mode or the language, does not clear it
+  useEffect(() => {
+    SAVED_DIALOGUES[number] = history;
+  }, [number, history]);
+  const asked = history.length ? history[history.length - 1] : null;
+  const earlier = history.slice(0, -1);
+  const question = voice && asked !== null ? voice.asks[asked]?.q[language] : undefined;
+  const spoken = voice ? (asked !== null ? voice.asks[asked]?.a[language] : voice.greeting[language]) : undefined;
+  // while the conversation is running, the greeting is only the first line of it; the plan is made from it
+  const body = voice ? voice.greeting[language] : description;
+  // the newest line stays in view as the conversation grows and as the answer is typed
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogInnerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = dialogRef.current;
+    const inner = dialogInnerRef.current;
+    if (!box || !inner || !voice) return;
+    const stick = () => {
+      // follow the end unless the visitor has scrolled back up to read
+      if (box.scrollHeight - box.scrollTop - box.clientHeight < 90) box.scrollTop = box.scrollHeight;
+    };
+    const ro = new ResizeObserver(stick);
+    ro.observe(inner);
+    box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+    return () => ro.disconnect();
+  }, [voice, history.length]);
+
+  const where = placeName(place, t.walk);
+  const when = placeTime(place, t.walk);
   const trackRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
   const waterRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const [roomOk, setRoomOk] = useState(true);
+  // the words come up like subtitles while the station holds the frame (a click finishes them)
+  const [here, setHere] = useState(false);
+  const [skipped, setSkipped] = useState(false);
+  const hereRef = useRef(false);
+  const [typedDone, setTypedDone] = useState(false);
+  const [actionsOn, setActionsOn] = useState(false);
+  const [waterTone, setWaterTone] = useState<Rgb>(NEUTRAL);
+  // the cursor is on the person: the room leans in a little
+  const [look, setLook] = useState(false);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
+
+    // what moves with the scroll glides toward it instead of stepping
+    const smooth = createSmoother((p) => {
+      const a = arrival(p);
+      // the deck lists further as the night goes on — a few degrees at the
+      // end; any more reads as a gimmick rather than a ship
+      if (frameRef.current && !reduced) {
+        const list = place.flood * 3.2 * (0.5 + 0.5 * a);
+        frameRef.current.style.transform = `rotate(${(place.side === 'left' ? -1 : 1) * list}deg) scale(1.1)`;
+      }
+    });
+    let first = true;
 
     const draw = () => {
       raf = 0;
@@ -61,25 +173,28 @@ export const Station: React.FC<StationProps> = ({
       const rect = track.getBoundingClientRect();
       const span = rect.height - window.innerHeight;
       const p = span > 0 ? clamp01(-rect.top / span) : 0;
-      const a = arrival(p);
-
-      if (roomRef.current) {
-        roomRef.current.style.transform = `translate3d(0, ${-6 * p}%, 0) scale(${1.06 + 0.1 * p})`;
-      }
-      // the deck lists further as the night goes on — a few degrees at the
-      // end; any more reads as a gimmick rather than a ship
-      if (frameRef.current && !reduced) {
-        const list = place.flood * 3.2 * (0.5 + 0.5 * a);
-        frameRef.current.style.transform = `rotate(${(place.side === 'left' ? -1 : 1) * list}deg) scale(1.1)`;
+      if (first) {
+        smooth.snap(p);
+        first = false;
+      } else {
+        smooth.set(p);
       }
       // the flood breathes instead of sitting still
       if (waterRef.current && !reduced) {
         waterRef.current.style.transform = `translate3d(0, ${Math.sin(Date.now() / 1600) * 0.7}%, 0)`;
       }
-      if (textRef.current) {
-        const dir = place.side === 'left' ? -1 : 1;
-        textRef.current.style.transform = `translate3d(${dir * (1 - a) * 7}%, 0, 0)`;
-        textRef.current.style.opacity = String(reduced ? 1 : a);
+      // the words begin when the station holds the frame — timed, not tied to
+      // how far the visitor has scrolled, so jumping straight here plays them too
+      // as soon as the station holds the middle of the screen — wherever in it the visitor stops
+      const mid = window.innerHeight / 2;
+      const h = reduced || (rect.top < mid && rect.bottom > mid);
+      if (hereRef.current !== h) {
+        hereRef.current = h;
+        // coming up into a station from the one below: it is already complete, nothing plays
+        // (and so is a room with a conversation already in it: it is shown as it was left)
+        if (h && (movingUp() || (SAVED_DIALOGUES[number]?.length ?? 0) > 0)) setSkipped(true);
+        setHere(h);
+        if (!h) setSkipped(false);
       }
     };
 
@@ -96,6 +211,7 @@ export const Station: React.FC<StationProps> = ({
       window.removeEventListener('resize', onScroll);
       if (tick) window.clearInterval(tick);
       if (raf) cancelAnimationFrame(raf);
+      smooth.stop();
     };
   }, [place.side, place.flood]);
 
@@ -103,6 +219,65 @@ export const Station: React.FC<StationProps> = ({
   const room = roomOk
     ? resolveImageSrc(`walk/places/${place.id}.webp`)
     : resolveImageSrc(posterUrl) ?? resolveImageSrc('walk/layers/corridor_calm.webp');
+  const eyebrow = `${String(number).padStart(2, '0')} · ${where}`;
+  const plan = typingPlan(
+    [eyebrow, when, name, role, body].map((text, i) => ({ text, cps: i === 2 ? CPS.name : i === 4 ? CPS.body : CPS.line })),
+    200,
+  );
+  // the water takes its colour from the room it rises in: the average of the bottom of the plate
+  useEffect(() => {
+    if (place.flood <= 0.12 || !room) return;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cw = 32;
+        const ch = 18;
+        const c = document.createElement('canvas');
+        c.width = cw;
+        c.height = ch;
+        const g = c.getContext('2d');
+        if (!g) return;
+        g.drawImage(img, 0, 0, cw, ch);
+        const rows = Math.round(ch * 0.3);
+        const d = g.getImageData(0, ch - rows, cw, rows).data;
+        let r = 0;
+        let gr = 0;
+        let b = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          r += d[i];
+          gr += d[i + 1];
+          b += d[i + 2];
+        }
+        const n = d.length / 4;
+        setWaterTone([r / n, gr / n, b / n].map((v) => Math.round(v)) as Rgb);
+      } catch {
+        /* keep the neutral tone */
+      }
+    };
+    img.src = room;
+  }, [room, place.flood]);
+
+  // "Skip" shows only while the words are still coming up
+  useEffect(() => {
+    if (!here) {
+      setTypedDone(false);
+      return;
+    }
+    const t = window.setTimeout(() => setTypedDone(true), plan.end + 300);
+    return () => window.clearTimeout(t);
+  }, [here, plan.end]);
+
+  // the buttons come after the words — on their own timer, so a skip of the words
+  // brings them in a moment later with their own fade instead of cutting it
+  useEffect(() => {
+    if (!here) {
+      setActionsOn(false);
+      return;
+    }
+    const t = window.setTimeout(() => setActionsOn(true), skipped ? 0 : plan.end);
+    return () => window.clearTimeout(t);
+  }, [here, skipped, plan.end]);
+
   const textLeft = place.side === 'left';
   const waterHeight = 3 + place.flood * 16;
 
@@ -111,18 +286,26 @@ export const Station: React.FC<StationProps> = ({
       ref={trackRef}
       id={`walk-episode-${number}`}
       aria-label={`Episode ${number}: ${name}`}
-      style={{ height: '220vh' }}
+      style={{ height: '170vh' }}
       className="relative"
     >
       <div className="sticky top-0 h-screen overflow-hidden bg-dark">
         {/* everything the ship is made of lists together */}
-        <div ref={frameRef} className="absolute inset-0 will-change-transform">
-          <div ref={roomRef} className="absolute inset-0 will-change-transform">
+        <div ref={frameRef} className="absolute inset-0">
+          <div
+            ref={roomRef}
+            className="absolute inset-0"
+            style={{
+              transform: look ? 'scale(1.05)' : 'scale(1)',
+              transformOrigin: textLeft ? '72% 45%' : '28% 45%',
+              transition: 'transform 900ms cubic-bezier(.2,.7,.2,1)',
+            }}
+          >
             <img
               src={room}
               alt=""
               onError={() => setRoomOk(false)}
-              className="h-full w-full object-cover"
+              className={`h-full w-full object-cover ${FLICKER[place.id] ?? ''}`}
               draggable={false}
             />
           </div>
@@ -135,13 +318,40 @@ export const Station: React.FC<StationProps> = ({
               className="pointer-events-none absolute inset-x-0 bottom-0 will-change-transform"
               style={{ height: `${waterHeight}%` }}
             >
+              {/* the body of the water: see-through, darker and colder toward the bottom */}
               <div
-                className="absolute inset-0"
+                className="absolute inset-x-0 bottom-0 top-0"
                 style={{
                   background:
-                    'linear-gradient(180deg, rgba(10,22,28,0) 0%, rgba(8,18,24,.22) 35%, rgba(5,12,17,.45) 75%, rgba(3,8,12,.6) 100%)',
+                    'linear-gradient(180deg, rgba(24,34,40,0) 0%, rgba(18,28,34,.14) 30%, rgba(9,16,21,.26) 65%, rgba(4,9,13,.38) 100%)',
                 }}
               />
+              {/* see-through swells from the line to the bottom of the screen */}
+              {WAVES.map((w, i) => (
+                <div
+                  key={i}
+                  aria-hidden
+                  className="absolute inset-0 animate-[water-bob_ease-in-out_infinite]"
+                  style={{ animationDuration: `${w.bob}s`, animationDelay: `${-i * 1.1}s` }}
+                >
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 1200 100"
+                    preserveAspectRatio="none"
+                    className="absolute bottom-0 left-0 top-0 h-full w-[200%] animate-[water-drift_linear_infinite]"
+                    style={{ animationDuration: `${w.s}s`, animationDirection: w.back ? 'reverse' : 'normal' }}
+                  >
+                    <defs>
+                      <linearGradient id={`wave-${i}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor={`rgb(${tinted(waterTone, w.tint)})`} stopOpacity="0" />
+                        <stop offset="0.4" stopColor={`rgb(${tinted(waterTone, w.tint)})`} stopOpacity={w.top} />
+                        <stop offset="1" stopColor={`rgb(${tinted(waterTone, w.tint)})`} stopOpacity={w.top} />
+                      </linearGradient>
+                    </defs>
+                    <path d={w.d.area} fill={`url(#wave-${i})`} />
+                  </svg>
+                </div>
+              ))}
               {/* the line where the water meets the room, lit by whatever lamp is left */}
               <div
                 className="absolute inset-x-0 top-0 h-px"
@@ -178,21 +388,79 @@ export const Station: React.FC<StationProps> = ({
           style={{ background: 'radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 50%, rgba(0,0,0,.38) 100%)' }}
         />
 
-        <div className={`absolute inset-0 flex items-center ${textLeft ? 'justify-start' : 'justify-end'}`}>
-          <div ref={textRef} className="w-full max-w-[32rem] px-8 will-change-transform sm:px-14 lg:px-20">
-            <p className="text-xs uppercase tracking-[0.42em] text-gold/80">
-              {String(number).padStart(2, '0')} · {place.where}
-            </p>
-            <p className="mt-1 text-[11px] uppercase tracking-[0.3em] text-bone/40">{place.time}</p>
-            <h2 className="mt-3 font-display text-3xl leading-[1.02] tracking-tight sm:text-4xl lg:text-5xl">
-              {name}
-            </h2>
-            <p className="mt-2 text-sm uppercase tracking-[0.28em] text-bone/55">{role}</p>
-            <p className="mt-5 max-w-md text-[15px] leading-relaxed text-bone/75 [text-wrap:pretty]">
-              {description}
-            </p>
+        {here && !skipped && !typedDone && <SkipButton onClick={() => setSkipped(true)} />}
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className={`absolute inset-0 flex items-center ${textLeft ? 'justify-start' : 'justify-end'}`}>
+          <div
+            ref={textRef}
+            onClick={() => setSkipped(true)}
+            style={{ opacity: here ? 1 : 0, transition: `opacity ${here ? 300 : 500}ms ease` }}
+            className="w-full max-w-[32rem] px-8 sm:px-14 lg:px-20"
+          >
+            <Typed as="p" active={here} skip={skipped} delay={plan.starts[0]} cps={CPS.line} text={eyebrow} className="block text-xs uppercase tracking-[0.42em] text-gold/80" />
+            <Typed as="p" active={here} skip={skipped} delay={plan.starts[1]} cps={CPS.line} text={when} className="mt-1 block text-[11px] uppercase tracking-[0.3em] text-bone/40" />
+            <Typed as="h2" active={here} skip={skipped} delay={plan.starts[2]} cps={CPS.name} text={name} className="mt-3 block font-display text-3xl leading-[1.02] tracking-tight sm:text-4xl lg:text-5xl" />
+            <Typed as="p" active={here} skip={skipped} delay={plan.starts[3]} cps={CPS.line} text={role} className="mt-2 block text-sm uppercase tracking-[0.28em] text-bone/55" />
+            {/* the conversation scrolls inside its own window, so a long one never pushes the page out of the frame */}
+            <div
+              ref={dialogRef}
+              className={voice ? 'max-h-[50vh] overflow-y-auto overscroll-contain pr-2 [scrollbar-color:rgba(255,255,255,.22)_transparent] [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,transparent,black_22px)]' : ''}
+            >
+              <div ref={dialogInnerRef}>
+            {/* once the conversation is under way the greeting and each earlier answer stay, quieter */}
+            {voice && history.length > 0 && (
+              <p className="mt-5 max-w-md text-[13px] leading-snug text-bone/45 [text-wrap:pretty]">{voice.greeting[language]}</p>
+            )}
+            {voice &&
+              earlier.map((i) => (
+                <div key={i} className="mt-3 max-w-md">
+                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm border border-gold/25 bg-gold/5 px-4 py-2 text-[13px] text-gold/60">
+                    {voice.asks[i]?.q[language]}
+                  </p>
+                  <p className="mt-2 text-[13px] leading-snug text-bone/55 [text-wrap:pretty]">{voice.asks[i]?.a[language]}</p>
+                </div>
+              ))}
+            {/* the visitor's question, in gold, above the hero's answer */}
+            {question && (
+              <div key={`q${asked}`} className="mt-3 max-w-md animate-[fade-in-soft_400ms_ease-out_both]">
+                <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm border border-gold/50 bg-gold/10 px-4 py-2 text-[13px] text-gold">
+                  {question}
+                </p>
+              </div>
+            )}
+            <Typed
+              key={spoken ? `voice-${asked ?? 'hello'}` : 'text'}
+              as="p"
+              active={here}
+              skip={skipped}
+              delay={asked === null ? plan.starts[4] : 0}
+              cps={CPS.body}
+              text={spoken ?? description}
+              className={`${question ? 'mt-2' : history.length ? 'mt-3' : 'mt-5'} block max-w-md text-[15px] leading-relaxed text-bone/75 [text-wrap:pretty]`}
+            />
+              </div>
+            </div>
+
+            <div data-here={String(actionsOn)} data-skip={String(skipped)} className="mt-7">
+              {voice && history.length < voice.asks.length && (
+                <div className="reveal mb-5 flex max-w-md flex-wrap justify-end gap-2">
+                  {voice.asks.map((ask, i) => history.includes(i) ? null : (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSkipped(false);
+                        setHistory((h) => (h.includes(i) ? h : [...h, i]));
+                      }}
+                      className="rounded-full border border-bone/25 px-4 py-2 text-xs text-bone/75 transition hover:border-gold/60 hover:text-gold"
+                    >
+                      {ask.q[language]}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="reveal flex flex-wrap items-center gap-3">
               {trailer && (
                 <button
                   type="button"
@@ -221,9 +489,17 @@ export const Station: React.FC<StationProps> = ({
               ) : (
                 <span className="text-xs uppercase tracking-[0.2em] text-bone/40">{labels.soon}</span>
               )}
+              </div>
             </div>
           </div>
         </div>
+        {/* the person's half of the frame: hovering it brings the room closer */}
+        <div
+          aria-hidden
+          onMouseEnter={() => setLook(true)}
+          onMouseLeave={() => setLook(false)}
+          className={`absolute inset-y-0 w-1/2 ${textLeft ? 'right-0' : 'left-0'}`}
+        />
       </div>
     </section>
   );

@@ -64,6 +64,30 @@ export interface TranslationsShape {
   about: { label: string; heading: string; paragraph1: string; paragraph2: string };
   details: { label: string; heading: string; description: string };
   footer: { tagline: string; rights: string; contact: string };
+  /** The walk: the words around the map and the rooms, which are not episode data. */
+  walk: {
+    skip: string;
+    /** The switch that turns a hero's text into their own first-person words. */
+    voice: string;
+    /** The view from above, before the trailer: a few words on the people the series follows. */
+    aerial: { eyebrow: string; title: string; accent: string; lead: string; body: string; trailer: string; back: string };
+    map: string;
+    scroll: string;
+    chooseWhere: string;
+    mapTitle: string;
+    pickBerth: string;
+    startDate: string;
+    startPlace: string;
+    crewWhere: string;
+    /** A day in April; `{d}` is the day number. */
+    aprilOf: string;
+    noon: string;
+    evening: string;
+    mapAria: string;
+    backToMap: string;
+    /** Where each room is, by the place's id. */
+    places: Record<string, string>;
+  };
 }
 
 export const translations: Record<Language, TranslationsShape> = {
@@ -129,6 +153,44 @@ export const translations: Record<Language, TranslationsShape> = {
       label: 'Details',
       heading: 'The team',
       description: "The people rebuilding the Titanic's stories through archives and AI.",
+    },
+    walk: {
+      skip: 'Skip',
+      voice: 'In their own words',
+      aerial: {
+        eyebrow: 'Welcome aboard',
+        title: 'Behind every name,',
+        accent: 'a life',
+        lead: 'A shipbuilder who knew every rivet. A stewardess who had met danger at sea before. A young emigrant with a single suitcase. A couple who would not be parted.',
+        body: 'The trailer opens ten of these stories, rebuilt from letters, archives and the voices that remain. Watch it, then step aboard and meet them in the rooms where their night unfolded.',
+        trailer: 'Watch the trailer',
+        back: 'Back to the trailer',
+      },
+      map: 'Map',
+      scroll: 'Scroll to continue the story',
+      chooseWhere: 'Choose where to go',
+      mapTitle: 'Ten passengers, one ship',
+      pickBerth: 'Pick a berth, or keep scrolling — the night goes on either way',
+      startDate: '10 April 1912',
+      startPlace: 'Southampton',
+      crewWhere: 'Boat deck, dawn',
+      aprilOf: '{d} April',
+      noon: 'noon',
+      evening: 'evening',
+      mapAria: 'Cutaway drawing of the Titanic with a berth marked for every passenger',
+      backToMap: 'Back to the map',
+      places: {
+        'bridge': 'The bridge',
+        'writing-room': 'The à la carte restaurant',
+        'crew-corridor': 'Crew corridor',
+        'promenade-suite': 'Promenade suite B-52',
+        'third-class-berth': 'Third-class berth',
+        'first-class-lounge': 'First-class lounge',
+        'grand-staircase': 'The grand staircase',
+        'second-class-cabin': 'Second-class cabin',
+        'smoking-room': 'First-class smoking room',
+        'first-class-cabin': 'First-class cabin C-55',
+      },
     },
     footer: {
       tagline: 'A documentary series about the Titanic: archive and AI reconstruction.',
@@ -199,6 +261,44 @@ export const translations: Record<Language, TranslationsShape> = {
       heading: 'Команда проекта',
       description: 'Люди, которые восстанавливают истории «Титаника» с помощью архивов и ИИ.',
     },
+    walk: {
+      skip: 'Пропустить',
+      voice: 'От первого лица',
+      aerial: {
+        eyebrow: 'Добро пожаловать на борт',
+        title: 'За каждым именем —',
+        accent: 'жизнь',
+        lead: 'Корабельный архитектор, знавший каждую заклёпку. Стюардесса, уже встречавшаяся с бедой на море. Юный эмигрант с единственным чемоданом. Супруги, которых нельзя было разлучить.',
+        body: 'Трейлер приоткрывает десять таких историй, восстановленных по письмам, архивам и сохранившимся голосам. Посмотрите его, а затем поднимитесь на борт и встретьтесь с героями в тех комнатах, где разворачивалась их ночь.',
+        trailer: 'Смотреть трейлер',
+        back: 'Назад к трейлеру',
+      },
+      map: 'Карта',
+      scroll: 'Прокрутите, чтобы продолжить историю',
+      chooseWhere: 'Выберите, куда отправиться',
+      mapTitle: 'Десять пассажиров, один корабль',
+      pickBerth: 'Выберите каюту или прокручивайте дальше — ночь идёт в любом случае',
+      startDate: '10 апреля 1912',
+      startPlace: 'Саутгемптон',
+      crewWhere: 'Шлюпочная палуба, рассвет',
+      aprilOf: '{d} апреля',
+      noon: 'полдень',
+      evening: 'вечер',
+      mapAria: 'Чертёж Титаника в разрезе с отмеченным местом для каждого пассажира',
+      backToMap: 'Назад к карте',
+      places: {
+        'bridge': 'Капитанский мостик',
+        'writing-room': 'Ресторан «а-ля карт»',
+        'crew-corridor': 'Коридор для экипажа',
+        'promenade-suite': 'Прогулочный люкс B-52',
+        'third-class-berth': 'Каюта третьего класса',
+        'first-class-lounge': 'Салон первого класса',
+        'grand-staircase': 'Парадная лестница',
+        'second-class-cabin': 'Каюта второго класса',
+        'smoking-room': 'Курительный салон первого класса',
+        'first-class-cabin': 'Каюта первого класса C-55',
+      },
+    },
     footer: {
       tagline: 'Документальный сериал о «Титанике»: архив и ИИ-реконструкция.',
       rights: 'Все права защищены.',
@@ -267,6 +367,44 @@ export const translations: Record<Language, TranslationsShape> = {
       label: 'Détails',
       heading: "L'équipe",
       description: "Les personnes qui reconstituent les histoires du Titanic à travers les archives et l'IA.",
+    },
+    walk: {
+      skip: 'Passer',
+      voice: 'À la première personne',
+      aerial: {
+        eyebrow: 'Bienvenue à bord',
+        title: 'Derrière chaque nom,',
+        accent: 'une vie',
+        lead: 'Un constructeur qui connaissait chaque rivet. Une stewardess que la mer avait déjà éprouvée. Un jeune émigrant, une seule valise. Un couple que rien ne devait séparer.',
+        body: 'La bande-annonce ouvre dix de ces histoires, reconstituées à partir de lettres, d’archives et des voix qui nous restent. Regardez-la, puis montez à bord et rencontrez-les là où leur nuit s’est jouée.',
+        trailer: 'Voir la bande-annonce',
+        back: 'Retour à la bande-annonce',
+      },
+      map: 'Carte',
+      scroll: 'Faites défiler pour poursuivre l’histoire',
+      chooseWhere: 'Choisissez où aller',
+      mapTitle: 'Dix passagers, un seul navire',
+      pickBerth: 'Choisissez une couchette, ou continuez à faire défiler — la nuit avance de toute façon',
+      startDate: '10 avril 1912',
+      startPlace: 'Southampton',
+      crewWhere: 'Pont des embarcations, à l’aube',
+      aprilOf: '{d} avril',
+      noon: 'midi',
+      evening: 'soir',
+      mapAria: 'Plan en coupe du Titanic, avec une place marquée pour chaque passager',
+      backToMap: 'Retour à la carte',
+      places: {
+        'bridge': 'La passerelle',
+        'writing-room': 'Le restaurant à la carte',
+        'crew-corridor': 'Coursive de l’équipage',
+        'promenade-suite': 'Suite promenade B-52',
+        'third-class-berth': 'Couchette de troisième classe',
+        'first-class-lounge': 'Salon de première classe',
+        'grand-staircase': 'Le grand escalier',
+        'second-class-cabin': 'Cabine de deuxième classe',
+        'smoking-room': 'Fumoir de première classe',
+        'first-class-cabin': 'Cabine de première classe C-55',
+      },
     },
     footer: {
       tagline: 'Une série documentaire sur le Titanic : archives et reconstitution par IA.',
@@ -337,6 +475,44 @@ export const translations: Record<Language, TranslationsShape> = {
       heading: 'El equipo',
       description: 'Las personas que reconstruyen las historias del Titanic a través de archivos e IA.',
     },
+    walk: {
+      skip: 'Omitir',
+      voice: 'En primera persona',
+      aerial: {
+        eyebrow: 'Bienvenido a bordo',
+        title: 'Detrás de cada nombre,',
+        accent: 'una vida',
+        lead: 'Un constructor naval que conocía cada remache. Una azafata que ya había conocido el peligro en el mar. Un joven emigrante con una sola maleta. Un matrimonio que no quiso separarse.',
+        body: 'El tráiler abre diez de estas historias, reconstruidas a partir de cartas, archivos y las voces que perduran. Véalo y suba a bordo para conocerlos en las estancias donde transcurrió su noche.',
+        trailer: 'Ver el tráiler',
+        back: 'Volver al tráiler',
+      },
+      map: 'Mapa',
+      scroll: 'Desplácese para seguir la historia',
+      chooseWhere: 'Elija adónde ir',
+      mapTitle: 'Diez pasajeros, un barco',
+      pickBerth: 'Elija un camarote o siga desplazándose: la noche avanza de todos modos',
+      startDate: '10 de abril de 1912',
+      startPlace: 'Southampton',
+      crewWhere: 'Cubierta de botes, al amanecer',
+      aprilOf: '{d} de abril',
+      noon: 'mediodía',
+      evening: 'tarde',
+      mapAria: 'Plano en corte del Titanic con un lugar marcado para cada pasajero',
+      backToMap: 'Volver al mapa',
+      places: {
+        'bridge': 'El puente de mando',
+        'writing-room': 'El restaurante a la carta',
+        'crew-corridor': 'Pasillo de la tripulación',
+        'promenade-suite': 'Suite de paseo B-52',
+        'third-class-berth': 'Camarote de tercera clase',
+        'first-class-lounge': 'Salón de primera clase',
+        'grand-staircase': 'La gran escalera',
+        'second-class-cabin': 'Camarote de segunda clase',
+        'smoking-room': 'Sala de fumadores de primera clase',
+        'first-class-cabin': 'Camarote de primera clase C-55',
+      },
+    },
     footer: {
       tagline: 'Una serie documental sobre el Titanic: archivo y reconstrucción con IA.',
       rights: 'Todos los derechos reservados.',
@@ -406,6 +582,44 @@ export const translations: Record<Language, TranslationsShape> = {
       heading: 'Das Team',
       description: 'Die Menschen, die die Geschichten der Titanic mithilfe von Archiven und KI rekonstruieren.',
     },
+    walk: {
+      skip: 'Überspringen',
+      voice: 'In der Ich-Form',
+      aerial: {
+        eyebrow: 'Willkommen an Bord',
+        title: 'Hinter jedem Namen steckt',
+        accent: 'ein Leben',
+        lead: 'Ein Schiffbauer, der jede Niete kannte. Eine Stewardess, die die Gefahren des Meeres schon erlebt hatte. Ein junger Auswanderer mit nur einem Koffer. Ein Ehepaar, das sich nicht trennen ließ.',
+        body: 'Der Trailer öffnet zehn dieser Geschichten, rekonstruiert aus Briefen, Archiven und den Stimmen, die geblieben sind. Sehen Sie ihn sich an, gehen Sie dann an Bord und begegnen Sie ihnen in den Räumen, in denen ihre Nacht geschah.',
+        trailer: 'Trailer ansehen',
+        back: 'Zurück zum Trailer',
+      },
+      map: 'Karte',
+      scroll: 'Weiter scrollen, um die Geschichte fortzusetzen',
+      chooseWhere: 'Wohin soll es gehen?',
+      mapTitle: 'Zehn Passagiere, ein Schiff',
+      pickBerth: 'Eine Koje wählen oder weiterscrollen – die Nacht schreitet so oder so voran',
+      startDate: '10. April 1912',
+      startPlace: 'Southampton',
+      crewWhere: 'Bootsdeck, Morgendämmerung',
+      aprilOf: '{d}. April',
+      noon: 'mittags',
+      evening: 'abends',
+      mapAria: 'Schnittzeichnung der Titanic mit einem markierten Platz für jeden Passagier',
+      backToMap: 'Zurück zur Karte',
+      places: {
+        'bridge': 'Die Brücke',
+        'writing-room': 'Das À-la-carte-Restaurant',
+        'crew-corridor': 'Mannschaftsgang',
+        'promenade-suite': 'Promenadensuite B-52',
+        'third-class-berth': 'Koje der dritten Klasse',
+        'first-class-lounge': 'Salon der ersten Klasse',
+        'grand-staircase': 'Die Große Treppe',
+        'second-class-cabin': 'Kabine der zweiten Klasse',
+        'smoking-room': 'Rauchsalon der ersten Klasse',
+        'first-class-cabin': 'Kabine der ersten Klasse C-55',
+      },
+    },
     footer: {
       tagline: 'Eine Dokumentarserie über die Titanic: Archiv und KI-Rekonstruktion.',
       rights: 'Alle Rechte vorbehalten.',
@@ -474,6 +688,44 @@ export const translations: Record<Language, TranslationsShape> = {
       label: 'Dettagli',
       heading: 'La squadra',
       description: 'Le persone che ricostruiscono le storie del Titanic attraverso archivi e IA.',
+    },
+    walk: {
+      skip: 'Salta',
+      voice: 'In prima persona',
+      aerial: {
+        eyebrow: 'Benvenuti a bordo',
+        title: 'Dietro ogni nome,',
+        accent: 'una vita',
+        lead: 'Un costruttore navale che conosceva ogni rivetto. Una cameriera di bordo che il mare aveva già messo alla prova. Un giovane emigrante con una sola valigia. Due coniugi che non vollero separarsi.',
+        body: 'Il trailer apre dieci di queste storie, ricostruite da lettere, archivi e voci che restano. Guardatelo, poi salite a bordo e incontrateli nelle stanze dove si è svolta la loro notte.',
+        trailer: 'Guarda il trailer',
+        back: 'Torna al trailer',
+      },
+      map: 'Mappa',
+      scroll: 'Scorri per continuare la storia',
+      chooseWhere: 'Scegli dove andare',
+      mapTitle: 'Dieci passeggeri, una nave',
+      pickBerth: 'Scegli una cuccetta o continua a scorrere: la notte avanza comunque',
+      startDate: '10 aprile 1912',
+      startPlace: 'Southampton',
+      crewWhere: 'Ponte delle scialuppe, all’alba',
+      aprilOf: '{d} aprile',
+      noon: 'mezzogiorno',
+      evening: 'sera',
+      mapAria: 'Sezione del Titanic con un posto segnato per ogni passeggero',
+      backToMap: 'Torna alla mappa',
+      places: {
+        'bridge': 'Il ponte di comando',
+        'writing-room': 'Il ristorante à la carte',
+        'crew-corridor': 'Corridoio dell’equipaggio',
+        'promenade-suite': 'Suite sul ponte di passeggiata B-52',
+        'third-class-berth': 'Cuccetta di terza classe',
+        'first-class-lounge': 'Salone di prima classe',
+        'grand-staircase': 'Il grande scalone',
+        'second-class-cabin': 'Cabina di seconda classe',
+        'smoking-room': 'Fumoir di prima classe',
+        'first-class-cabin': 'Cabina di prima classe C-55',
+      },
     },
     footer: {
       tagline: 'Una serie documentaria sul Titanic: archivio e ricostruzione IA.',
