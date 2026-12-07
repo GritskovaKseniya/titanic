@@ -46,6 +46,7 @@ const d = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The stage holds the viewport for this many screens. */
 const TRACK = 3.4;
@@ -93,6 +94,7 @@ export const ShipMap: React.FC<{
   const [here, setHere] = useState(false);
   const [instant, setInstant] = useState(false);
   const hereRef = useRef(false);
+  const hullRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -101,9 +103,15 @@ export const ShipMap: React.FC<{
 
     let raf = 0;
     let reached = -1;
+    let narrow = window.matchMedia('(max-width: 767px)').matches;
 
     // the night runs across the drawing; it glides with the scroll instead of stepping
     const smooth = createSmoother((p) => {
+      // On a phone the whole hull across 375px is a thumbnail, so the drawing is blown up and the ship
+      // pans past instead: bow to stern as the night goes on.
+      if (hullRef.current) {
+        hullRef.current.style.transform = narrow ? `translate3d(${lerp(8, -58, easeOutCubic(range(p, 0.06, 0.94)))}%, 0, 0)` : '';
+      }
       const u = range(p, ...WINDOW);
       if (waterRef.current) {
         waterRef.current.style.height = `${6 + easeOutCubic(u) * 40}%`;
@@ -155,6 +163,7 @@ export const ShipMap: React.FC<{
     };
 
     const onScroll = () => {
+      narrow = window.matchMedia('(max-width: 767px)').matches;
       if (!raf) raf = requestAnimationFrame(render);
     };
     render();
@@ -209,7 +218,9 @@ export const ShipMap: React.FC<{
           <Typed as="p" active={here} skip={instant} delay={0} cps={50} text={w.chooseWhere} className="block text-center text-xs uppercase tracking-[0.42em] text-gold/80" />
           <Typed as="h2" active={here} skip={instant} delay={450} cps={32} text={w.mapTitle} className="mt-3 block text-center font-display text-2xl tracking-tight sm:text-3xl" />
 
-          <div className="reveal relative mt-10" style={d(1300)}>
+          {/* on a phone the drawing is blown up and the ship pans past (see `pan`); wide screens show it whole */}
+          <div className="reveal relative mt-10 overflow-hidden md:overflow-visible" style={d(1300)}>
+          <div ref={hullRef} className="relative w-[260%] will-change-transform md:w-full">
             <img
               src={resolveImageSrc('walk/layers/blueprint.webp')}
               alt={w.mapAria}
@@ -304,6 +315,7 @@ export const ShipMap: React.FC<{
                 </span>
               </button>
             )}
+          </div>
           </div>
 
           {/* where the night stands, read off the drawing */}
