@@ -57,7 +57,13 @@ export const VoyageScene: React.FC = () => {
   }, []);
 
   const goTo = useCallback((episode: number) => {
-    document.getElementById(`walk-episode-${episode}`)?.scrollIntoView({ behavior: 'smooth' });
+    const el = document.getElementById(`walk-episode-${episode}`);
+    if (!el) return;
+    // land where the station has arrived, not at its first frame: a station
+    // fades its text in over the first third, so its top is a blank room
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = Math.max(1, el.offsetHeight - window.innerHeight);
+    window.scrollTo({ top: top + span * 0.42, behavior: 'smooth' });
   }, []);
 
   const asking = episodes.find((e) => e.number === codeFor && e.lockedVideo);

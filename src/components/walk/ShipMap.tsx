@@ -35,6 +35,7 @@ const PINS: Record<string, { x: number; y: number }> = {
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The stage holds the viewport for this many screens. */
 const TRACK = 3.4;
@@ -62,6 +63,7 @@ export const ShipMap: React.FC<{
 
     let raf = 0;
     let last = -1;
+    let narrow = window.matchMedia('(max-width: 767px)').matches;
     let mx = 0;
     let my = 0;
     let reached = -1;
@@ -83,7 +85,15 @@ export const ShipMap: React.FC<{
           `translate3d(${mx * d * 1.6}%, ${(1 - inAt) * d * 6 + my * d * 0.9}%, 0) scale(${1 + d * 0.04 * inAt})`;
       };
       depth(gridRef.current, 0.3);
-      depth(hullRef.current, 1);
+      // On a phone the whole hull across 375px is a thumbnail, so the drawing
+      // is blown up and the ship pans past instead: bow to stern as you scroll.
+      if (narrow && hullRef.current) {
+        const pan = lerp(8, -58, easeOutCubic(range(p, 0.06, 0.94)));
+        hullRef.current.style.transform =
+          `translate3d(${pan + mx * 2}%, ${(1 - inAt) * 4}%, 0)`;
+      } else {
+        depth(hullRef.current, 1);
+      }
       if (titleRef.current) {
         titleRef.current.style.opacity = String(inAt * (1 - range(p, 0.9, 1)));
         titleRef.current.style.transform = `translate3d(0, ${(1 - inAt) * 3}vh, 0)`;
@@ -111,6 +121,7 @@ export const ShipMap: React.FC<{
     };
 
     const onScroll = () => {
+      narrow = window.matchMedia('(max-width: 767px)').matches;
       if (!raf) raf = requestAnimationFrame(render);
     };
     const onMove = (e: PointerEvent) => {
@@ -161,7 +172,8 @@ export const ShipMap: React.FC<{
             </h2>
           </div>
 
-          <div ref={hullRef} className="relative mt-10 will-change-transform">
+          <div className="relative mt-10 overflow-hidden">
+          <div ref={hullRef} className="relative w-[260%] will-change-transform md:w-full">
             <img
               src={resolveImageSrc('walk/layers/blueprint.webp')}
               alt="Cutaway drawing of the Titanic with a berth marked for every passenger"
@@ -218,6 +230,7 @@ export const ShipMap: React.FC<{
                 </button>
               );
             })}
+          </div>
           </div>
 
           {/* where the night stands, read off the drawing */}
