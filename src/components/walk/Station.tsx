@@ -147,6 +147,10 @@ export const Station: React.FC<StationProps> = ({
   const [typedDone, setTypedDone] = useState(false);
   const [actionsOn, setActionsOn] = useState(false);
   const [waterTone, setWaterTone] = useState<Rgb>(NEUTRAL);
+  // the waterline names itself while the words are being written; it cannot be skipped and plays at every arrival
+  const [tide, setTide] = useState(0);
+  const skippedRef = useRef(false);
+  skippedRef.current = skipped;
   // the cursor is on the person: the room leans in a little
   const [look, setLook] = useState(false);
 
@@ -283,7 +287,64 @@ export const Station: React.FC<StationProps> = ({
     return () => window.clearTimeout(t);
   }, [here, skipped, plan.end]);
 
+  const nameDone = plan.starts[3];
+  useEffect(() => {
+    if (!here || place.flood <= 0.12) {
+      setTide(0);
+      return;
+    }
+    // the spark runs while the words are still being written, as soon as the name is on the screen
+    // once per arrival: the timer depends only on numbers, so a re-render cannot start it again
+    const wait = skippedRef.current ? 600 : nameDone + 150;
+    const timer = window.setTimeout(() => setTide(1), wait);
+    return () => window.clearTimeout(timer);
+  }, [here, nameDone, place.flood]);
+
+  // a long description scrolls in its own window: while it is being written the window follows the end of the written text
+  const bodyStart = plan.starts[4];
+  useEffect(() => {
+    const box = dialogRef.current;
+    const inner = dialogInnerRef.current;
+    if (!box || !inner || voice) return;
+    if (!here) {
+      box.scrollTop = 0;
+      return;
+    }
+    if (skipped) return;
+    box.scrollTop = 0;
+    const t0 = performance.now();
+    let raf = 0;
+    let stopped = false;
+    const step = () => {
+      if (stopped) return;
+      const now = performance.now() - t0;
+      const max = box.scrollHeight - box.clientHeight;
+      if (max > 2) {
+        const f = clamp01((now - bodyStart) / Math.max(1, plan.end - bodyStart - 200));
+        box.scrollTop = Math.min(max, Math.max(0, f * inner.scrollHeight - box.clientHeight + 36));
+      }
+      if (now < plan.end + 300) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    // the moment the visitor takes the scroll themselves, it is theirs
+    const halt = () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+    };
+    box.addEventListener('wheel', halt, { passive: true });
+    box.addEventListener('touchstart', halt, { passive: true });
+    box.addEventListener('pointerdown', halt);
+    return () => {
+      halt();
+      box.removeEventListener('wheel', halt);
+      box.removeEventListener('touchstart', halt);
+      box.removeEventListener('pointerdown', halt);
+    };
+  }, [here, skipped, voice, bodyStart, plan.end]);
+
   const textLeft = place.side === 'left';
+  const hour = /(\d\d:\d\d)/.exec(place.time)?.[1];
+  const tideText = t.walk.tide[place.flood < 0.35 ? 0 : place.flood < 0.6 ? 1 : place.flood < 0.85 ? 2 : 3];
   const waterHeight = 3 + place.flood * 16;
 
   return (
@@ -310,7 +371,7 @@ export const Station: React.FC<StationProps> = ({
               src={room}
               alt=""
               onError={() => setRoomOk(false)}
-              className={`h-full w-full object-cover ${FLICKER[place.id] ?? ''}`}
+              className={`h-full w-full object-cover ${here ? FLICKER[place.id] ?? '' : ''}`}
               draggable={false}
             />
           </div>
@@ -357,6 +418,36 @@ export const Station: React.FC<StationProps> = ({
                   </svg>
                 </div>
               ))}
+              {tide > 0 && (
+                <div key={tide} aria-hidden className="pointer-events-none absolute inset-x-0 top-0">
+                  <div className="tide-spark absolute left-0 top-0 h-px w-[1.6%] animate-[tide-run_3.8s_cubic-bezier(.4,.05,.4,1)_both]"
+                    style={{ background: 'linear-gradient(90deg, transparent, rgba(255,226,160,.95), rgba(255,255,255,.95))', boxShadow: '0 0 10px 1px rgba(255,214,130,.5)', borderRadius: 1 }} />
+                  <p
+                    className={`absolute bottom-4 max-w-[78%] text-[13px] font-light tracking-[0.04em] text-[#f4ede0] [text-shadow:0_0_14px_rgba(0,0,0,.95),0_1px_3px_rgba(0,0,0,.9)] ${textLeft ? 'right-[12%]' : 'left-[12%]'}`}
+                  >
+                    {/* a soft dark plate under the words, so they read over a bright room */}
+                    <span
+                      aria-hidden
+                      className="absolute -inset-x-20 -inset-y-8"
+                      style={{ background: 'radial-gradient(closest-side, rgba(3,7,11,.66), rgba(3,7,11,.32) 55%, rgba(3,7,11,0))', animation: 'tide-plate 17s linear 1s both' }}
+                    />
+                    {/* it comes in the way it goes: the hour first, then the words one after another */}
+                    <span className="relative flex flex-wrap items-center gap-x-3">
+                      {hour && (
+                        <>
+                          <span className="tabular-nums tracking-[0.12em] text-gold" style={{ animation: 'tide-in 2s ease-out 1s both, tide-out 2.2s ease-in 8.6s forwards' }}>{hour}</span>
+                          <span className="h-3 w-px bg-gold/60" style={{ animation: 'tide-in 2s ease-out 1s both, tide-out 2.2s ease-in 8.6s forwards' }} />
+                        </>
+                      )}
+                      <span className="flex flex-wrap gap-x-[0.35em]">
+                        {tideText.split(' ').map((word, k) => (
+                          <span key={k} className="inline-block" style={{ animation: `tide-in 2s ease-out ${1.7 + k * 0.4}s both, tide-out 2.4s ease-in ${9.8 + k * 0.45}s forwards` }}>{word}</span>
+                        ))}
+                      </span>
+                    </span>
+                  </p>
+                </div>
+              )}
               {/* the line where the water meets the room, lit by whatever lamp is left */}
               <div
                 className="absolute inset-x-0 top-0 h-px"
@@ -409,8 +500,13 @@ export const Station: React.FC<StationProps> = ({
             {/* the conversation scrolls inside its own window, so a long one never pushes the page out of the frame */}
             <div
               ref={dialogRef}
-              data-wheel-own={voice ? '' : undefined}
-              className={voice ? 'max-h-[50vh] overflow-y-auto overscroll-contain pr-2 [scrollbar-color:rgba(255,255,255,.22)_transparent] [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,transparent,black_22px)]' : ''}
+              data-wheel-own=""
+              className={
+                voice
+                  ? 'max-h-[50vh] overflow-y-auto overscroll-contain pr-2 [scrollbar-color:rgba(255,255,255,.22)_transparent] [scrollbar-width:thin] [mask-image:linear-gradient(to_bottom,transparent,black_22px)]'
+                  : // a long description (some languages run longer) scrolls inside its own window instead of leaving the frame; once it has reached its end the page moves on
+                    `max-h-[calc(100vh-26rem)] min-h-[7rem] overflow-y-auto pr-2 [scrollbar-color:rgba(255,255,255,.22)_transparent] ${typedDone || skipped ? '[scrollbar-width:thin]' : '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'}`
+              }
             >
               <div ref={dialogInnerRef}>
             {/* once the conversation is under way the greeting and each earlier answer stay, quieter */}

@@ -71,6 +71,7 @@ export interface TranslationsShape {
     voice: string;
     /** The last words of the walk, under the crew. */
     finale: string;
+    tide: [string, string, string, string];
     /** The view from above, before the trailer: a few words on the people the series follows. */
     aerial: { eyebrow: string; title: string; accent: string; lead: string; body: string; trailer: string; back: string };
     map: string;
@@ -78,6 +79,7 @@ export interface TranslationsShape {
     chooseWhere: string;
     mapTitle: string;
     pickBerth: string;
+    waterLevel: string;
     startDate: string;
     startPlace: string;
     crewWhere: string;
@@ -160,6 +162,7 @@ export const translations: Record<Language, TranslationsShape> = {
       skip: 'Skip',
       voice: 'In their own words',
       finale: 'The sea kept the ship. We kept the stories.',
+      tide: ["Water is in the forward holds", "The bow is settling into the sea", "The bow is going under, the deck lists", "The deck is tilting steeply"],
       aerial: {
         eyebrow: 'Welcome aboard',
         title: 'Behind every name,',
@@ -174,6 +177,7 @@ export const translations: Record<Language, TranslationsShape> = {
       chooseWhere: 'Choose where to go',
       mapTitle: 'Ten passengers, one ship',
       pickBerth: 'Pick a berth, or keep scrolling — the night goes on either way',
+      waterLevel: "Water level",
       startDate: '10 April 1912',
       startPlace: 'Southampton',
       crewWhere: 'Boat deck, dawn',
@@ -269,6 +273,7 @@ export const translations: Record<Language, TranslationsShape> = {
       skip: 'Пропустить',
       voice: 'От первого лица',
       finale: 'Море забрало корабль. Мы сохранили истории.',
+      tide: ["Вода в носовых трюмах", "Нос оседает в море", "Нос уходит под воду, палуба кренится", "Палуба круто наклоняется"],
       aerial: {
         eyebrow: 'Добро пожаловать на борт',
         title: 'За каждым именем —',
@@ -283,6 +288,7 @@ export const translations: Record<Language, TranslationsShape> = {
       chooseWhere: 'Выберите, куда отправиться',
       mapTitle: 'Десять пассажиров, один корабль',
       pickBerth: 'Выберите каюту или прокручивайте дальше — ночь идёт в любом случае',
+      waterLevel: "Уровень воды",
       startDate: '10 апреля 1912',
       startPlace: 'Саутгемптон',
       crewWhere: 'Шлюпочная палуба, рассвет',
@@ -378,6 +384,7 @@ export const translations: Record<Language, TranslationsShape> = {
       skip: 'Passer',
       voice: 'À la première personne',
       finale: 'La mer a gardé le navire. Nous avons gardé les histoires.',
+      tide: ["L'eau envahit les cales avant", "L'étrave s'enfonce dans la mer", "La proue plonge, le pont gîte", "Le pont s'incline fortement"],
       aerial: {
         eyebrow: 'Bienvenue à bord',
         title: 'Derrière chaque nom,',
@@ -392,6 +399,7 @@ export const translations: Record<Language, TranslationsShape> = {
       chooseWhere: 'Choisissez où aller',
       mapTitle: 'Dix passagers, un seul navire',
       pickBerth: 'Choisissez une couchette, ou continuez à faire défiler — la nuit avance de toute façon',
+      waterLevel: "Niveau de l'eau",
       startDate: '10 avril 1912',
       startPlace: 'Southampton',
       crewWhere: 'Pont des embarcations, à l’aube',
@@ -487,6 +495,7 @@ export const translations: Record<Language, TranslationsShape> = {
       skip: 'Omitir',
       voice: 'En primera persona',
       finale: 'El mar se quedó con el barco. Nosotros guardamos las historias.',
+      tide: ["El agua llena las bodegas de proa", "La proa se hunde en el mar", "La proa se sumerge, la cubierta se inclina", "La cubierta se inclina bruscamente"],
       aerial: {
         eyebrow: 'Bienvenido a bordo',
         title: 'Detrás de cada nombre,',
@@ -501,6 +510,7 @@ export const translations: Record<Language, TranslationsShape> = {
       chooseWhere: 'Elija adónde ir',
       mapTitle: 'Diez pasajeros, un barco',
       pickBerth: 'Elija un camarote o siga desplazándose: la noche avanza de todos modos',
+      waterLevel: "Nivel del agua",
       startDate: '10 de abril de 1912',
       startPlace: 'Southampton',
       crewWhere: 'Cubierta de botes, al amanecer',
@@ -596,6 +606,7 @@ export const translations: Record<Language, TranslationsShape> = {
       skip: 'Überspringen',
       voice: 'In der Ich-Form',
       finale: 'Das Meer behielt das Schiff. Wir bewahrten die Geschichten.',
+      tide: ["Wasser in den vorderen Laderäumen", "Der Bug sinkt ins Meer", "Der Bug taucht ein, das Deck neigt sich", "Das Deck neigt sich steil"],
       aerial: {
         eyebrow: 'Willkommen an Bord',
         title: 'Hinter jedem Namen steckt',
@@ -610,6 +621,7 @@ export const translations: Record<Language, TranslationsShape> = {
       chooseWhere: 'Wohin soll es gehen?',
       mapTitle: 'Zehn Passagiere, ein Schiff',
       pickBerth: 'Eine Koje wählen oder weiterscrollen – die Nacht schreitet so oder so voran',
+      waterLevel: "Wasserstand",
       startDate: '10. April 1912',
       startPlace: 'Southampton',
       crewWhere: 'Bootsdeck, Morgendämmerung',
@@ -705,6 +717,7 @@ export const translations: Record<Language, TranslationsShape> = {
       skip: 'Salta',
       voice: 'In prima persona',
       finale: 'Il mare si è tenuto la nave. Noi abbiamo custodito le storie.',
+      tide: ["L'acqua invade le stive di prua", "La prua affonda nel mare", "La prua va sotto, il ponte si inclina", "Il ponte si inclina ripidamente"],
       aerial: {
         eyebrow: 'Benvenuti a bordo',
         title: 'Dietro ogni nome,',
@@ -719,6 +732,7 @@ export const translations: Record<Language, TranslationsShape> = {
       chooseWhere: 'Scegli dove andare',
       mapTitle: 'Dieci passeggeri, una nave',
       pickBerth: 'Scegli una cuccetta o continua a scorrere: la notte avanza comunque',
+      waterLevel: "Livello dell'acqua",
       startDate: '10 aprile 1912',
       startPlace: 'Southampton',
       crewWhere: 'Ponte delle scialuppe, all’alba',

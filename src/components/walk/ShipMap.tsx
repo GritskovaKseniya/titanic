@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Anchor, ChevronUp } from 'lucide-react';
+import { Anchor } from 'lucide-react';
 import { WALK_PLACES, placeName, placeTime } from '../../data/walkPlaces';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { resolveImageSrc } from '../../utils/publicUrl';
@@ -77,9 +77,7 @@ export const ShipMap: React.FC<{
   onGo: (episode: number) => void;
   /** The way on to the people who made the series; its label. */
   team?: { label: string; onGo: () => void };
-  /** A way back up to the view with the trailer. */
-  back?: { label: string; onGo: () => void };
-}> = ({ names, onGo, team, back }) => {
+}> = ({ names, onGo, team }) => {
   const { t } = useLanguage();
   const w = t.walk;
   const wordsRef = useRef(w);
@@ -95,6 +93,9 @@ export const ShipMap: React.FC<{
   const [instant, setInstant] = useState(false);
   const hereRef = useRef(false);
   const hullRef = useRef<HTMLDivElement>(null);
+  const keyPosRef = useRef<HTMLDivElement>(null);
+  const keyLineRef = useRef<HTMLSpanElement>(null);
+  const keyWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,6 +116,22 @@ export const ShipMap: React.FC<{
       const u = range(p, ...WINDOW);
       if (waterRef.current) {
         waterRef.current.style.height = `${6 + easeOutCubic(u) * 40}%`;
+      }
+      // the key to the water line rides up with the water for a stretch, thinning out until it is gone
+      const water = 6 + easeOutCubic(u) * 40;
+      if (keyPosRef.current) keyPosRef.current.style.bottom = `${water}%`;
+      // it evaporates in order, as on the hero scenes: the line first, then the words one after another
+      {
+        const gone = clamp((u - 0.02) / 0.34, 0, 1);
+        const line = keyLineRef.current;
+        if (line) line.style.opacity = String(1 - clamp(gone / 0.35, 0, 1));
+        const ws = keyWordRefs.current;
+        ws.forEach((el, k) => {
+          if (!el) return;
+          const a = clamp((gone - 0.15 - (k * 0.5) / Math.max(1, ws.length)) / 0.35, 0, 1);
+          el.style.opacity = String(1 - a);
+          el.style.transform = a > 0 ? `translateY(${(-a * 7).toFixed(1)}px)` : '';
+        });
       }
       const lit = Math.floor(u * WALK_PLACES.length);
       WALK_PLACES.forEach((_, i) => {
@@ -203,23 +220,6 @@ export const ShipMap: React.FC<{
           }}
         />
 
-        {back && (
-          <button
-            type="button"
-            onClick={back.onGo}
-            aria-label={back.label}
-            title={back.label}
-            className="group absolute left-1/2 top-3 z-20 -translate-x-1/2 p-2 outline-none focus:outline-none"
-          >
-            <ChevronUp
-              size={28}
-              strokeWidth={1.25}
-              style={{ animationDuration: '2.6s' }}
-              className="animate-bounce text-bone/70 drop-shadow-[0_1px_6px_rgba(0,0,0,.8)] transition group-hover:text-gold"
-            />
-          </button>
-        )}
-
         <div className="relative mx-auto w-full max-w-6xl px-6">
           <Typed as="p" active={here} skip={instant} delay={0} cps={50} text={w.chooseWhere} className="block text-center text-xs uppercase tracking-[0.42em] text-gold/80" />
           <Typed as="h2" active={here} skip={instant} delay={450} cps={32} text={w.mapTitle} className="mt-3 block text-center font-display text-2xl tracking-tight sm:text-3xl" />
@@ -243,6 +243,27 @@ export const ShipMap: React.FC<{
             >
               <div className="absolute inset-0 bg-[rgba(8,26,40,.62)]" />
               <div className="absolute inset-x-0 top-0 h-px bg-gold/60" />
+            </div>
+
+            {/* the key to the water line, outside the drawing: a leader from the line out to its name; it rides up with the water and evaporates */}
+            <div ref={keyPosRef} aria-hidden className="reveal pointer-events-none absolute left-full hidden min-[1440px]:block" style={{ bottom: '6%', ...d(1900) }}>
+              <div>
+                <span ref={keyLineRef} className="absolute -bottom-px left-0 block h-px w-10 bg-gold/60" />
+                <span className="absolute bottom-0 left-[50px] w-24 translate-y-1/2 text-[10px] uppercase leading-snug tracking-[0.22em] text-bone/70">
+                  {w.waterLevel.split(' ').map((word, k, all) => (
+                    <span
+                      key={k}
+                      ref={(el) => {
+                        keyWordRefs.current[k] = el;
+                        keyWordRefs.current.length = all.length;
+                      }}
+                      className="inline-block pr-[0.5em]"
+                    >
+                      {word}
+                    </span>
+                  ))}
+                </span>
+              </div>
             </div>
 
             {WALK_PLACES.map((place, i) => {
