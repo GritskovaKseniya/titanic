@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { Anchor, ArrowRight, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useEpisodes } from '../data/episodes';
 import { useSiteSettings } from '../data/siteSettings';
@@ -126,11 +126,18 @@ export const Hero: React.FC = () => {
               </a>
             )}
             {/* The way into the walk-through: the same ship, entered instead of read. */}
+            <span aria-hidden className="mx-1 hidden h-6 w-px bg-bone/20 sm:block" />
             <a
               href={`${import.meta.env.BASE_URL}walk`}
-              className="inline-flex items-center gap-2 rounded-full border border-accent/50 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-accent transition hover:bg-accent/10"
+              className="group inline-flex items-center gap-3 py-3 text-xs uppercase tracking-[0.28em] text-bone/80 transition-colors hover:text-accent focus-visible:text-accent"
             >
-              {t.hero.enterShip ?? 'Walk the ship'}
+              <Anchor size={17} strokeWidth={1.25} className="text-accent" aria-hidden />
+              <span className="relative">
+                {t.hero.enterShip ?? 'Walk the ship'}
+                {/* a thin line draws itself under the words */}
+                <span aria-hidden className="absolute -bottom-1.5 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" />
+              </span>
+              <ArrowRight size={16} strokeWidth={1.25} className="transition-transform duration-500 ease-out group-hover:translate-x-1.5" aria-hidden />
             </a>
           </div>
 
