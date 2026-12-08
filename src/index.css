@@ -381,9 +381,13 @@ html {
     opacity 0.6s ease-out,
     transform 0.6s ease-out;
 }
-.reveal-visible {
+/* (two classes, so it outranks the walk's own .reveal further down) */
+.reveal.reveal-visible {
   opacity: 1;
   transform: translateY(0);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s ease-out;
 }
 
 /* A section's mono eyebrow — reads like a clapperboard slate. */
