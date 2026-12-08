@@ -5,6 +5,7 @@ import { useTeam } from '../../data/team';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { WALK_PLACES, CREW_PLACE } from '../../data/walkPlaces';
 import { resolveImageSrc } from '../../utils/publicUrl';
+import { movingUp } from '../../utils/walkDirection';
 import { buildVimeoEmbed } from '../../utils/video';
 import { OPEN_FOR_EVERYONE_WITH_CODE } from '../../config/accessCode';
 import { forgetCode, rememberCode, rememberedCode, unlockAll } from '../../utils/lockedVideo';
@@ -602,11 +603,46 @@ export const VoyageScene: React.FC = () => {
   );
 };
 
+/** A staggered arrival: the delay each element waits (see .reveal in index.css). */
+const step = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
+
+/** One of the people who made the series: a round portrait (their initials on a soft gold ground when there is none yet). */
+const Person: React.FC<{ member: ReturnType<typeof useTeam>[number]; role: string; big?: boolean; delay: number }> = ({ member, role, big, delay }) => {
+  const initials = member.name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join('');
+  return (
+    <li className={`reveal flex flex-col items-center gap-3 ${big ? 'w-56' : 'w-36 lg:w-auto lg:min-w-0 lg:flex-1'}`} style={step(delay)}>
+      <div className={`relative overflow-hidden rounded-full ring-1 ring-bone/20 ${big ? 'h-24 w-24 sm:h-28 sm:w-28' : 'h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem]'}`}>
+        {member.photoUrl ? (
+          <img src={resolveImageSrc(member.photoUrl)} alt="" className="h-full w-full object-cover" draggable={false} />
+        ) : (
+          <div
+            aria-hidden
+            className="flex h-full w-full items-center justify-center ring-1 ring-inset ring-gold/30"
+            style={{ background: 'linear-gradient(150deg, rgba(212,164,85,.28) 0%, rgba(212,164,85,.1) 60%, rgba(212,164,85,.04) 100%)' }}
+          >
+            <span className={`font-display uppercase tracking-wide text-gold/80 ${big ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl'}`}>{initials}</span>
+          </div>
+        )}
+      </div>
+      <div>
+        <p className={`${big ? 'text-base' : 'text-sm'} text-bone`}>{member.name}</p>
+        <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-bone/50">{role}</p>
+      </div>
+    </li>
+  );
+};
+
 /** After the tenth passenger: the crew that rebuilt them, on the boat deck. */
 const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) => {
   const { t } = useLanguage();
   const trackRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const hereRef = useRef(false);
   const [plateOk, setPlateOk] = useState(true);
 
   useEffect(() => {
@@ -619,6 +655,15 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
       const span = rect.height - window.innerHeight;
       const p = span > 0 ? Math.min(1, Math.max(0, -rect.top / span)) : 0;
       plateRef.current.style.transform = `translate3d(0, ${-8 * p}%, 0) scale(${1.08 + 0.08 * p})`;
+      // the roll call begins when the scene holds the screen; coming up into it from below, it is already complete
+      const mid = window.innerHeight / 2;
+      const h = rect.top < mid && rect.bottom > mid;
+      const stage = stageRef.current;
+      if (stage && hereRef.current !== h) {
+        hereRef.current = h;
+        if (h) stage.dataset.instant = String(movingUp());
+        stage.dataset.here = String(h);
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(draw);
@@ -633,9 +678,11 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
     };
   }, []);
 
+  const leaders = team.filter((m) => m.roleKey !== 'aiFilmmaker');
+  const crew = team.filter((m) => m.roleKey === 'aiFilmmaker');
   return (
     <section ref={trackRef} id="walk-crew" aria-label="The crew" style={{ height: '100vh' }} className="relative">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-dark">
+      <div ref={stageRef} data-here="false" className="sticky top-0 flex h-screen items-center overflow-hidden bg-dark">
         <div ref={plateRef} className="absolute inset-0 will-change-transform">
           <img
             src={plateOk ? resolveImageSrc(`walk/places/${CREW_PLACE.id}.webp`) : resolveImageSrc('walk/layers/bg.webp')}
@@ -648,38 +695,41 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, rgba(6,10,16,.55) 0%, rgba(6,10,16,.82) 45%, rgba(6,10,16,.95) 100%)' }}
+          style={{
+            background:
+              'radial-gradient(70% 60% at 50% 48%, rgba(6,10,16,.5) 0%, rgba(6,10,16,0) 100%), linear-gradient(180deg, rgba(6,10,16,.55) 0%, rgba(6,10,16,.82) 45%, rgba(6,10,16,.95) 100%)',
+          }}
         />
 
-        <div className="relative mx-auto w-full max-w-6xl px-6 sm:px-10">
-          <p className="text-xs uppercase tracking-[0.42em] text-gold/80">{t.walk.crewWhere}</p>
-          <h2 className="mt-3 font-display text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-6 text-center sm:px-10">
+          <p className="reveal text-xs uppercase tracking-[0.42em] text-gold/80" style={step(0)}>
+            {t.walk.crewWhere}
+          </p>
+          <h2 className="reveal mt-3 font-display text-3xl leading-tight tracking-tight sm:text-4xl lg:text-5xl" style={step(250)}>
             {t.details.heading}
           </h2>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-bone/70">{t.details.description}</p>
+          <p className="reveal mt-4 max-w-xl text-[15px] leading-relaxed text-bone/75 [text-shadow:0_1px_10px_rgba(6,10,16,.95),0_0_3px_rgba(6,10,16,.8)]" style={step(500)}>
+            {t.details.description}
+          </p>
 
-          <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3 lg:grid-cols-5">
-            {team.map((member) => (
-              <li key={member.id} className="flex flex-col items-start gap-3">
-                <div className="h-16 w-16 overflow-hidden rounded-full bg-bone/10 ring-1 ring-bone/15">
-                  {member.photoUrl && (
-                    <img
-                      src={resolveImageSrc(member.photoUrl)}
-                      alt=""
-                      className="h-full w-full object-cover"
-                      draggable={false}
-                    />
-                  )}
-                </div>
-                <div>
-                  <p className="text-sm text-bone">{member.name}</p>
-                  <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-bone/45">
-                    {t.team.roles[member.roleKey]}
-                  </p>
-                </div>
-              </li>
+          {/* the roll call: those who lead the series first and larger, then the rest, one by one */}
+          <ul className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-6 sm:gap-x-14">
+            {leaders.map((m, i) => (
+              <Person key={m.id} member={m} role={t.team.roles[m.roleKey]} big delay={900 + i * 380} />
             ))}
           </ul>
+          <ul className="mt-7 flex w-full flex-wrap justify-center gap-x-5 gap-y-6 lg:flex-nowrap lg:gap-x-4">
+            {crew.map((m, i) => (
+              <Person key={m.id} member={m} role={t.team.roles[m.roleKey]} delay={900 + leaders.length * 380 + i * 280} />
+            ))}
+          </ul>
+
+          <p
+            className="reveal mt-10 text-xl tracking-wide text-bone/85 sm:text-2xl"
+            style={step(900 + leaders.length * 380 + crew.length * 280 + 500)}
+          >
+            {t.walk.finale}
+          </p>
         </div>
       </div>
     </section>
