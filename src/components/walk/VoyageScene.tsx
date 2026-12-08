@@ -430,12 +430,6 @@ export const VoyageScene: React.FC = () => {
     throughDark(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
   }, []);
 
-  // from the map up to the view with the trailer
-  const backToTrailer = useCallback(() => {
-    const el = document.getElementById('walk-aerial');
-    if (el) throughDark(() => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' }));
-  }, []);
-
   // and back: the map at the hour that person was reached
   const backToMap = useCallback(() => {
     const i = WALK_PLACES.findIndex((p) => p.episode === current);
@@ -479,7 +473,6 @@ export const VoyageScene: React.FC = () => {
         names={names}
         onGo={goTo}
         team={{ label: t.details.heading, onGo: goToCrew }}
-        back={{ label: t.walk.aerial.back, onGo: backToTrailer }}
       />
 
       {WALK_PLACES.map((place) => {
