@@ -69,6 +69,8 @@ export interface TranslationsShape {
     skip: string;
     /** The switch that turns a hero's text into their own first-person words. */
     voice: string;
+    /** The last words of the walk, under the crew. */
+    finale: string;
     /** The view from above, before the trailer: a few words on the people the series follows. */
     aerial: { eyebrow: string; title: string; accent: string; lead: string; body: string; trailer: string; back: string };
     map: string;
@@ -157,6 +159,7 @@ export const translations: Record<Language, TranslationsShape> = {
     walk: {
       skip: 'Skip',
       voice: 'In their own words',
+      finale: 'The sea kept the ship. We kept the stories.',
       aerial: {
         eyebrow: 'Welcome aboard',
         title: 'Behind every name,',
@@ -265,6 +268,7 @@ export const translations: Record<Language, TranslationsShape> = {
     walk: {
       skip: 'Пропустить',
       voice: 'От первого лица',
+      finale: 'Море забрало корабль. Мы сохранили истории.',
       aerial: {
         eyebrow: 'Добро пожаловать на борт',
         title: 'За каждым именем —',
@@ -373,6 +377,7 @@ export const translations: Record<Language, TranslationsShape> = {
     walk: {
       skip: 'Passer',
       voice: 'À la première personne',
+      finale: 'La mer a gardé le navire. Nous avons gardé les histoires.',
       aerial: {
         eyebrow: 'Bienvenue à bord',
         title: 'Derrière chaque nom,',
@@ -481,6 +486,7 @@ export const translations: Record<Language, TranslationsShape> = {
     walk: {
       skip: 'Omitir',
       voice: 'En primera persona',
+      finale: 'El mar se quedó con el barco. Nosotros guardamos las historias.',
       aerial: {
         eyebrow: 'Bienvenido a bordo',
         title: 'Detrás de cada nombre,',
@@ -589,6 +595,7 @@ export const translations: Record<Language, TranslationsShape> = {
     walk: {
       skip: 'Überspringen',
       voice: 'In der Ich-Form',
+      finale: 'Das Meer behielt das Schiff. Wir bewahrten die Geschichten.',
       aerial: {
         eyebrow: 'Willkommen an Bord',
         title: 'Hinter jedem Namen steckt',
@@ -697,6 +704,7 @@ export const translations: Record<Language, TranslationsShape> = {
     walk: {
       skip: 'Salta',
       voice: 'In prima persona',
+      finale: 'Il mare si è tenuto la nave. Noi abbiamo custodito le storie.',
       aerial: {
         eyebrow: 'Benvenuti a bordo',
         title: 'Dietro ogni nome,',
