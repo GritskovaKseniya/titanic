@@ -519,6 +519,14 @@ export const VoyageScene: React.FC = () => {
   }, [t, names, goTo, goToCrew]);
 
   const atKey = onOpening ? 'cover' : onAerial ? 'trailer' : onMap ? 'ship' : current !== null ? `ep-${current}` : 'crew';
+  // where the walk was left last time, so a return offers to pick it up
+  const [parked] = useState(() => {
+    try {
+      return window.localStorage.getItem('walk:at') ?? '';
+    } catch {
+      return '';
+    }
+  });
   const at = stops.findIndex((s) => s.key === atKey);
 
   // The address bar follows the walk: every stop has a link, so one can be sent
@@ -591,6 +599,16 @@ export const VoyageScene: React.FC = () => {
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || (el as HTMLElement).isContentEditable)) return;
       const i = stops.findIndex((s) => s.key === atKey);
       if (i < 0) return;
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        stops.find((s) => s.key === 'ship')?.go();
+        return;
+      }
+      if (e.key === 'c' || e.key === 'C') {
+        e.preventDefault();
+        setSheetOpen(true);
+        return;
+      }
       if (e.key === 'ArrowRight' && i < stops.length - 1) {
         e.preventDefault();
         stops[i + 1].go();
@@ -606,7 +624,21 @@ export const VoyageScene: React.FC = () => {
   const [seen, setSeen] = useState<Set<string>>(() => new Set(['cover']));
   useEffect(() => {
     setSeen((s) => (s.has(atKey) ? s : new Set(s).add(atKey)));
+    try {
+      window.localStorage.setItem('walk:at', atKey);
+    } catch {
+      /* a browser that keeps nothing simply never offers to resume */
+    }
   }, [atKey]);
+
+  // the offer itself: only when the walk was left somewhere other than its start
+  const resume = useMemo(() => {
+    if (!parked || parked === 'cover' || parked === atKey) return undefined;
+    const stop = stops.find((s) => s.key === parked);
+    return stop && { label: stop.label, go: stop.go };
+    // the offer is made once, from where the walk was parked; it is not re-aimed as the visitor moves
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [parked, stops]);
 
   const nextPlate = onOpening || onMap ? WALK_PLACES[0] : current === null ? undefined : WALK_PLACES.find((p) => p.episode === current + 1);
   const warmNext = onOpening
@@ -627,7 +659,11 @@ export const VoyageScene: React.FC = () => {
 
   return (
     <>
-      <OpeningScene onReady={() => setReady(true)} onStart={() => openingToAerial()} />
+      <OpeningScene
+        onReady={() => setReady(true)}
+        onStart={() => openingToAerial()}
+        resume={resume}
+      />
       <AerialScene onTrailer={(video, title) => setPlaying({ video, title })} />
 
       {/* the dark a jump across the whole walk goes through */}

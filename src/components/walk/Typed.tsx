@@ -35,11 +35,19 @@ export function chunkText(text: string, max = 62): string[] {
   return out.length ? out : [text];
 }
 
+/**
+ * The words no longer write themselves out. A visitor who has scrolled to a
+ * room wants to read it, not watch it being typed, so every line of a scene
+ * arrives together and simply fades up. The subtitle machinery below is kept
+ * intact behind this one switch: turning it off brings the typing back.
+ */
+export const TYPING = false;
+
 /** Gap between one word and the next within a phrase, ms. */
-const WORD_STEP = 40;
+const WORD_STEP = TYPING ? 40 : 0;
 
 /** How long a phrase holds on screen before the next one, in ms. */
-const holdMs = (phrase: string, cps: number) => Math.max(200, (phrase.trim().length / cps) * 1000);
+const holdMs = (phrase: string, cps: number) => (TYPING ? Math.max(200, (phrase.trim().length / cps) * 1000) : 0);
 
 export const Typed: React.FC<{
   text: string;
@@ -66,7 +74,7 @@ export const Typed: React.FC<{
       const reset = window.setTimeout(() => setShown(0), 600);
       return () => window.clearTimeout(reset);
     }
-    if (skip || reduced) {
+    if (skip || reduced || !TYPING) {
       setShown(phrases.length);
       return;
     }
@@ -121,6 +129,8 @@ export const Typed: React.FC<{
 
 /** Start times (ms) for lines shown one after another, and when the last one is done. */
 export function typingPlan(lines: { text: string; cps: number }[], gap = 220, start = 0) {
+  // every line of a scene arrives at once
+  if (!TYPING) return { starts: lines.map(() => start), end: start };
   let t = start;
   const starts = lines.map((l) => {
     const s = t;
@@ -133,6 +143,8 @@ export function typingPlan(lines: { text: string; cps: number }[], gap = 220, st
 /** "Skip" for an animation that is playing: bottom-right of the scene it sits in. */
 export const SkipButton: React.FC<{ onClick?: () => void }> = ({ onClick }) => {
   const { t } = useLanguage();
+  // nothing is being written out any more, so there is nothing to skip
+  if (!TYPING) return null;
   return (
   <button
     type="button"

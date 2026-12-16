@@ -75,7 +75,12 @@ const CPS = { subline: 110, title: 46, pitch: 140 };
 /** After the last letter: how long until the arrow shows. */
 const READY_AFTER = 300;
 
-export const OpeningScene: React.FC<{ onReady?: () => void; onStart?: () => void }> = ({ onReady, onStart }) => {
+export const OpeningScene: React.FC<{
+  onReady?: () => void;
+  onStart?: () => void;
+  /** Where the walk was left last time, if it was left anywhere. */
+  resume?: { label: string; go: () => void };
+}> = ({ onReady, onStart, resume }) => {
   const { t } = useLanguage();
   const [titleLead, titleLast] = splitLastWord(t.hero.title);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -281,6 +286,23 @@ export const OpeningScene: React.FC<{ onReady?: () => void; onStart?: () => void
                 {t.walk.start}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
+              {/* a visitor who has been here before is offered the room they left */}
+              {resume && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    resume.go();
+                  }}
+                  className="group inline-flex min-w-0 items-center gap-2 py-2 text-xs text-bone/70 transition hover:text-gold"
+                >
+                  <span className="truncate">
+                    <span className="uppercase tracking-[0.2em] text-bone/50 group-hover:text-gold/70">{t.walk.resume}: </span>
+                    {resume.label}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition group-hover:translate-x-0.5" />
+                </button>
+              )}
             </div>
           </div>
         </div>

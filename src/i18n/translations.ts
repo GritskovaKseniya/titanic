@@ -107,6 +107,8 @@ export interface TranslationsShape {
     aiNote: string;
     /** Back to where the walk began, from its end. */
     backToStart: string;
+    /** Picking the walk up where it was left. */
+    resume: string;
     /** The stops that are not a passenger. */
     stops: { cover: string; trailer: string; ship: string; crew: string };
     /** Where each room is, by the place's id. */
@@ -220,6 +222,7 @@ export const translations: Record<Language, TranslationsShape> = {
       dramatised: 'The words are written from letters, archives and testimony; the pictures are reconstructions.',
       aiNote: 'Every episode is written from archives, letters and testimony. The images and voices are rebuilt with AI tools by the people named here; none of them are historical recordings.',
       backToStart: 'Back to the start',
+      resume: 'Continue',
       stops: { cover: 'Cover', trailer: 'Trailer', ship: 'The ship', crew: 'The crew' },
       places: {
         'bridge': 'The bridge',
@@ -345,6 +348,7 @@ export const translations: Record<Language, TranslationsShape> = {
       dramatised: 'Реплики написаны по письмам, архивам и свидетельствам; изображения — реконструкция.',
       aiNote: 'Каждый эпизод написан по архивам, письмам и свидетельствам. Изображения и голоса воссозданы с помощью ИИ людьми, названными здесь, — это не исторические записи.',
       backToStart: 'В начало',
+      resume: 'Продолжить',
       stops: { cover: 'Обложка', trailer: 'Трейлер', ship: 'Корабль', crew: 'Команда' },
       places: {
         'bridge': 'Капитанский мостик',
@@ -470,6 +474,7 @@ export const translations: Record<Language, TranslationsShape> = {
       dramatised: 'Les répliques sont écrites d’après des lettres, des archives et des témoignages ; les images sont des reconstitutions.',
       aiNote: 'Chaque épisode est écrit d’après des archives, des lettres et des témoignages. Les images et les voix sont recréées avec des outils d’IA par les personnes nommées ici ; ce ne sont pas des enregistrements d’époque.',
       backToStart: 'Retour au début',
+      resume: 'Reprendre',
       stops: { cover: 'Couverture', trailer: 'Bande-annonce', ship: 'Le navire', crew: 'L’équipe' },
       places: {
         'bridge': 'La passerelle',
@@ -595,6 +600,7 @@ export const translations: Record<Language, TranslationsShape> = {
       dramatised: 'Los diálogos están escritos a partir de cartas, archivos y testimonios; las imágenes son reconstrucciones.',
       aiNote: 'Cada episodio está escrito a partir de archivos, cartas y testimonios. Las imágenes y las voces se recrean con herramientas de IA por las personas aquí nombradas; no son grabaciones históricas.',
       backToStart: 'Volver al inicio',
+      resume: 'Continuar',
       stops: { cover: 'Portada', trailer: 'Tráiler', ship: 'El barco', crew: 'El equipo' },
       places: {
         'bridge': 'El puente de mando',
@@ -720,6 +726,7 @@ export const translations: Record<Language, TranslationsShape> = {
       dramatised: 'Die Worte sind nach Briefen, Archiven und Zeugenaussagen geschrieben; die Bilder sind Rekonstruktionen.',
       aiNote: 'Jede Folge ist nach Archiven, Briefen und Zeugenaussagen geschrieben. Bilder und Stimmen sind mit KI-Werkzeugen von den hier genannten Menschen nachgebaut; historische Aufnahmen sind es nicht.',
       backToStart: 'Zurück zum Anfang',
+      resume: 'Fortsetzen',
       stops: { cover: 'Titelbild', trailer: 'Trailer', ship: 'Das Schiff', crew: 'Das Team' },
       places: {
         'bridge': 'Die Brücke',
@@ -845,6 +852,7 @@ export const translations: Record<Language, TranslationsShape> = {
       dramatised: 'Le battute sono scritte da lettere, archivi e testimonianze; le immagini sono ricostruzioni.',
       aiNote: 'Ogni episodio è scritto da archivi, lettere e testimonianze. Le immagini e le voci sono ricostruite con strumenti di IA dalle persone qui nominate; non sono registrazioni storiche.',
       backToStart: 'Torna all’inizio',
+      resume: 'Riprendi',
       stops: { cover: 'Copertina', trailer: 'Trailer', ship: 'La nave', crew: 'La squadra' },
       places: {
         'bridge': 'Il ponte di comando',
