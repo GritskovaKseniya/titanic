@@ -73,13 +73,14 @@ export const RouteRail: React.FC<{
         </div>
 
         {/* the route itself */}
-        <button
-          type="button"
-          onClick={onChapters}
-          aria-label={w.chapters}
-          className="pointer-events-auto hidden shrink-0 items-center gap-3 rounded-full border border-bone/10 bg-dark/60 px-4 py-2 backdrop-blur-sm transition hover:border-gold/40 md:flex"
-        >
-          <span className="text-[10px] uppercase tracking-[0.28em] text-bone/45">{w.route}</span>
+        <div className="pointer-events-auto hidden shrink-0 items-center gap-3 rounded-full border border-bone/10 bg-dark/60 px-4 py-2 backdrop-blur-sm transition hover:border-gold/25 md:flex">
+          <button
+            type="button"
+            onClick={onChapters}
+            className="text-[10px] uppercase tracking-[0.28em] text-bone/45 transition hover:text-gold"
+          >
+            {w.route}
+          </button>
           {/* the stops strung on one line: the three before the stories, the ten, then the crew */}
           <span className="relative flex items-center gap-[5px]">
             <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-bone/15" />
@@ -88,28 +89,39 @@ export const RouteRail: React.FC<{
               const done = seen.has(s.key) && !now;
               const grouped = i > 0 && stops[i - 1].kind !== s.kind && !(stops[i - 1].kind === 'cover' || s.kind === 'ship');
               return (
-                <span
+                <button
                   key={s.key}
-                  title={s.label}
-                  className={`relative block rounded-full ring-2 ring-dark transition-all duration-300 ${grouped ? 'ml-2.5' : ''} ${
-                    now
-                      ? 'h-[7px] w-[7px] bg-gold shadow-[0_0_8px_rgba(212,164,85,.7)]'
-                      : done
-                        ? 'h-[5px] w-[5px] bg-bone/65'
-                        : 'h-[5px] w-[5px] bg-bone/30'
-                  }`}
-                />
+                  type="button"
+                  onClick={s.go}
+                  aria-label={s.label}
+                  aria-current={now ? 'step' : undefined}
+                  className={`group relative block px-[3px] py-3 ${grouped ? 'ml-2' : ''}`}
+                >
+                  <span
+                    className={`block rounded-full ring-2 ring-dark transition-all duration-300 ${
+                      now
+                        ? 'h-[7px] w-[7px] bg-gold shadow-[0_0_8px_rgba(212,164,85,.7)]'
+                        : done
+                          ? 'h-[5px] w-[5px] bg-bone/65 group-hover:bg-gold'
+                          : 'h-[5px] w-[5px] bg-bone/30 group-hover:bg-gold/80'
+                    }`}
+                  />
+                  {/* its name, while the pointer is on it */}
+                  <span className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[12rem] -translate-x-1/2 truncate rounded border border-bone/10 bg-dark/95 px-2 py-1 text-[11px] text-bone/85 opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {s.label}
+                  </span>
+                </button>
               );
             })}
           </span>
-          {/* how far along, in words and in figures */}
-          <span className="flex min-w-0 items-baseline gap-2">
+          {/* how far along, in words and in figures; it opens the whole list */}
+          <button type="button" onClick={onChapters} className="flex min-w-0 items-baseline gap-2 transition hover:text-gold">
             <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-bone/45">
               {String(at + 1).padStart(2, '0')}/{stops.length}
             </span>
             <span className="max-w-[14rem] truncate text-xs text-bone/85">{at >= 0 ? stops[at]?.label : ''}</span>
-          </span>
-        </button>
+          </button>
+        </div>
 
         {/* the step after: the end of a chapter is never a dead end */}
         <div className="flex min-w-0 flex-1 justify-end">

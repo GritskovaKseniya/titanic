@@ -1,7 +1,8 @@
-import { ChevronDown, Map as MapIcon } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Map as MapIcon, Play } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEpisodes } from '../../data/episodes';
 import { useTeam } from '../../data/team';
+import { useSiteSettings } from '../../data/siteSettings';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { WALK_PLACES, CREW_PLACE, placeName, placeTime } from '../../data/walkPlaces';
 import { resolveImageSrc } from '../../utils/publicUrl';
@@ -672,7 +673,11 @@ export const VoyageScene: React.FC = () => {
         );
       })}
 
-      <CrewStation team={team} />
+      <CrewStation
+        team={team}
+        onTrailer={(video, title) => setPlaying({ video, title })}
+        onStart={() => throughDark(() => window.scrollTo({ top: 0, behavior: 'instant' }))}
+      />
 
       {/* a way on (an arrow; its words appear on hover) and a quiet way back to the blueprint */}
       {cueVisible && (
@@ -776,7 +781,7 @@ export const VoyageScene: React.FC = () => {
 const step = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
 /** One of the people who made the series: a round portrait (their initials on a soft gold ground when there is none yet). */
-const Person: React.FC<{ member: ReturnType<typeof useTeam>[number]; role: string; big?: boolean; delay: number }> = ({ member, role, big, delay }) => {
+const Person: React.FC<{ member: ReturnType<typeof useTeam>[number]; role?: string; big?: boolean; delay: number }> = ({ member, role, big, delay }) => {
   const initials = member.name
     .split(/\s+/)
     .map((part) => part[0])
@@ -790,24 +795,29 @@ const Person: React.FC<{ member: ReturnType<typeof useTeam>[number]; role: strin
         ) : (
           <div
             aria-hidden
-            className="flex h-full w-full items-center justify-center ring-1 ring-inset ring-gold/30"
-            style={{ background: 'linear-gradient(150deg, rgba(212,164,85,.28) 0%, rgba(212,164,85,.1) 60%, rgba(212,164,85,.04) 100%)' }}
+            className="flex h-full w-full items-center justify-center bg-[#131c26]"
           >
-            <span className={`font-display uppercase tracking-wide text-gold/80 ${big ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl'}`}>{initials}</span>
+            <span className={`font-display uppercase tracking-[0.08em] text-bone/55 ${big ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl'}`}>{initials}</span>
           </div>
         )}
       </div>
       <div>
         <p className={`${big ? 'text-base' : 'text-sm'} text-bone`}>{member.name}</p>
-        <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-bone/50">{role}</p>
+        {role && <p className="mt-0.5 text-[11px] uppercase tracking-[0.18em] text-bone/65">{role}</p>}
       </div>
     </li>
   );
 };
 
 /** After the tenth passenger: the crew that rebuilt them, on the boat deck. */
-const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) => {
+const CrewStation: React.FC<{
+  team: ReturnType<typeof useTeam>;
+  onTrailer: (video: string, title: string) => void;
+  onStart: () => void;
+}> = ({ team, onTrailer, onStart }) => {
   const { t } = useLanguage();
+  const { trailerVimeoId } = useSiteSettings();
+  const hasTrailer = !!buildVimeoEmbed(trailerVimeoId);
   const trackRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -887,9 +897,18 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
               <Person key={m.id} member={m} role={t.team.roles[m.roleKey]} big delay={900 + i * 380} />
             ))}
           </ul>
-          <ul className="mt-7 flex w-full flex-wrap justify-center gap-x-5 gap-y-6 lg:flex-nowrap lg:gap-x-4">
+          {/* six people with the same title: the title is said once, over them */}
+          {crew.length > 0 && (
+            <p
+              className="reveal mt-9 text-[11px] uppercase tracking-[0.28em] text-bone/55"
+              style={step(900 + leaders.length * 380)}
+            >
+              {t.team.roles.aiFilmmaker}
+            </p>
+          )}
+          <ul className="mt-5 flex w-full flex-wrap justify-center gap-x-5 gap-y-6 lg:flex-nowrap lg:gap-x-4">
             {crew.map((m, i) => (
-              <Person key={m.id} member={m} role={t.team.roles[m.roleKey]} delay={900 + leaders.length * 380 + i * 280} />
+              <Person key={m.id} member={m} delay={1000 + leaders.length * 380 + i * 280} />
             ))}
           </ul>
 
@@ -899,6 +918,36 @@ const CrewStation: React.FC<{ team: ReturnType<typeof useTeam> }> = ({ team }) =
           >
             {t.walk.finale}
           </p>
+
+          {/* how the series is made, said plainly where its makers are named */}
+          <p
+            className="reveal mt-6 max-w-2xl text-[12px] leading-relaxed text-bone/60"
+            style={step(900 + leaders.length * 380 + crew.length * 280 + 650)}
+          >
+            {t.walk.aiNote}
+          </p>
+
+          <div
+            className="reveal mt-8 flex flex-wrap items-center justify-center gap-3"
+            style={step(900 + leaders.length * 380 + crew.length * 280 + 800)}
+          >
+            {hasTrailer && (
+              <button
+                type="button"
+                onClick={() => onTrailer(trailerVimeoId, t.walk.aerial.trailer)}
+                className="inline-flex items-center gap-2 rounded-full border border-gold/50 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold/10"
+              >
+                <Play className="h-3.5 w-3.5" /> {t.walk.aerial.trailer}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onStart}
+              className="inline-flex items-center gap-2 rounded-full border border-bone/25 px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-bone/75 transition hover:border-bone/50 hover:text-bone"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> {t.walk.backToStart}
+            </button>
+          </div>
         </div>
       </div>
     </section>
