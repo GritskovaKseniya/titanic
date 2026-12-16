@@ -89,6 +89,22 @@ export interface TranslationsShape {
     evening: string;
     mapAria: string;
     backToMap: string;
+    /** The chapter list, the route rail and the ways on. */
+    chapters: string;
+    route: string;
+    prev: string;
+    next: string;
+    start: string;
+    openStory: string;
+    youAreHere: string;
+    seen: string;
+    unseen: string;
+    ask: string;
+    talkDone: string;
+    /** The note that the words are written, not recorded. */
+    dramatised: string;
+    /** The stops that are not a passenger. */
+    stops: { cover: string; trailer: string; ship: string; crew: string };
     /** Where each room is, by the place's id. */
     places: Record<string, string>;
   };
@@ -186,6 +202,19 @@ export const translations: Record<Language, TranslationsShape> = {
       evening: 'evening',
       mapAria: 'Cutaway drawing of the Titanic with a berth marked for every passenger',
       backToMap: 'Back to the map',
+      chapters: 'Chapters',
+      route: 'Your route',
+      prev: 'Previous',
+      next: 'Next',
+      start: 'Start the journey',
+      openStory: 'Open the story',
+      youAreHere: 'You are here',
+      seen: 'Visited',
+      unseen: 'Not opened yet',
+      ask: 'Ask a question',
+      talkDone: 'That is everything they wanted to say.',
+      dramatised: 'The words are written from letters, archives and testimony; the pictures are reconstructions.',
+      stops: { cover: 'Cover', trailer: 'Trailer', ship: 'The ship', crew: 'The crew' },
       places: {
         'bridge': 'The bridge',
         'writing-room': 'The à la carte restaurant',
@@ -296,6 +325,19 @@ export const translations: Record<Language, TranslationsShape> = {
       evening: 'вечер',
       mapAria: 'Чертёж Титаника в разрезе с отмеченным местом для каждого пассажира',
       backToMap: 'Назад к карте',
+      chapters: 'Главы',
+      route: 'Ваш маршрут',
+      prev: 'Назад',
+      next: 'Далее',
+      start: 'Начать путешествие',
+      openStory: 'Открыть историю',
+      youAreHere: 'Вы здесь',
+      seen: 'Пройдено',
+      unseen: 'Ещё не открыта',
+      ask: 'Задайте вопрос',
+      talkDone: 'Это всё, что герой хотел рассказать.',
+      dramatised: 'Реплики написаны по письмам, архивам и свидетельствам; изображения — реконструкция.',
+      stops: { cover: 'Обложка', trailer: 'Трейлер', ship: 'Корабль', crew: 'Команда' },
       places: {
         'bridge': 'Капитанский мостик',
         'writing-room': 'Ресторан «а-ля карт»',
@@ -406,6 +448,19 @@ export const translations: Record<Language, TranslationsShape> = {
       evening: 'soir',
       mapAria: 'Plan en coupe du Titanic, avec une place marquée pour chaque passager',
       backToMap: 'Retour à la carte',
+      chapters: 'Chapitres',
+      route: 'Votre parcours',
+      prev: 'Précédent',
+      next: 'Suivant',
+      start: 'Commencer le voyage',
+      openStory: 'Ouvrir l’histoire',
+      youAreHere: 'Vous êtes ici',
+      seen: 'Parcouru',
+      unseen: 'Pas encore ouvert',
+      ask: 'Posez une question',
+      talkDone: 'C’est tout ce qu’il avait à dire.',
+      dramatised: 'Les répliques sont écrites d’après des lettres, des archives et des témoignages ; les images sont des reconstitutions.',
+      stops: { cover: 'Couverture', trailer: 'Bande-annonce', ship: 'Le navire', crew: 'L’équipe' },
       places: {
         'bridge': 'La passerelle',
         'writing-room': 'Le restaurant à la carte',
@@ -516,6 +571,19 @@ export const translations: Record<Language, TranslationsShape> = {
       evening: 'tarde',
       mapAria: 'Plano en corte del Titanic con un lugar marcado para cada pasajero',
       backToMap: 'Volver al mapa',
+      chapters: 'Capítulos',
+      route: 'Tu recorrido',
+      prev: 'Anterior',
+      next: 'Siguiente',
+      start: 'Comenzar el viaje',
+      openStory: 'Abrir la historia',
+      youAreHere: 'Estás aquí',
+      seen: 'Visitado',
+      unseen: 'Aún sin abrir',
+      ask: 'Haz una pregunta',
+      talkDone: 'Eso es todo lo que quería contar.',
+      dramatised: 'Los diálogos están escritos a partir de cartas, archivos y testimonios; las imágenes son reconstrucciones.',
+      stops: { cover: 'Portada', trailer: 'Tráiler', ship: 'El barco', crew: 'El equipo' },
       places: {
         'bridge': 'El puente de mando',
         'writing-room': 'El restaurante a la carta',
@@ -626,6 +694,19 @@ export const translations: Record<Language, TranslationsShape> = {
       evening: 'abends',
       mapAria: 'Schnittzeichnung der Titanic mit einem markierten Platz für jeden Passagier',
       backToMap: 'Zurück zur Karte',
+      chapters: 'Kapitel',
+      route: 'Ihre Route',
+      prev: 'Zurück',
+      next: 'Weiter',
+      start: 'Die Reise beginnen',
+      openStory: 'Geschichte öffnen',
+      youAreHere: 'Sie sind hier',
+      seen: 'Besucht',
+      unseen: 'Noch nicht geöffnet',
+      ask: 'Stellen Sie eine Frage',
+      talkDone: 'Mehr wollte er nicht erzählen.',
+      dramatised: 'Die Worte sind nach Briefen, Archiven und Zeugenaussagen geschrieben; die Bilder sind Rekonstruktionen.',
+      stops: { cover: 'Titelbild', trailer: 'Trailer', ship: 'Das Schiff', crew: 'Das Team' },
       places: {
         'bridge': 'Die Brücke',
         'writing-room': 'Das À-la-carte-Restaurant',
@@ -736,6 +817,19 @@ export const translations: Record<Language, TranslationsShape> = {
       evening: 'sera',
       mapAria: 'Sezione del Titanic con un posto segnato per ogni passeggero',
       backToMap: 'Torna alla mappa',
+      chapters: 'Capitoli',
+      route: 'Il tuo percorso',
+      prev: 'Precedente',
+      next: 'Avanti',
+      start: 'Inizia il viaggio',
+      openStory: 'Apri la storia',
+      youAreHere: 'Sei qui',
+      seen: 'Visitato',
+      unseen: 'Non ancora aperto',
+      ask: 'Fai una domanda',
+      talkDone: 'È tutto ciò che voleva raccontare.',
+      dramatised: 'Le battute sono scritte da lettere, archivi e testimonianze; le immagini sono ricostruzioni.',
+      stops: { cover: 'Copertina', trailer: 'Trailer', ship: 'La nave', crew: 'La squadra' },
       places: {
         'bridge': 'Il ponte di comando',
         'writing-room': 'Il ristorante à la carte',

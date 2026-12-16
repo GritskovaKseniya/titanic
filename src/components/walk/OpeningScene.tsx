@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { resolveImageSrc } from '../../utils/publicUrl';
 import { splitLastWord } from '../../utils/splitAccent';
@@ -70,11 +71,11 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 2);
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /** Reading speeds, characters a second. */
-const CPS = { subline: 40, title: 18, pitch: 42 };
+const CPS = { subline: 110, title: 46, pitch: 140 };
 /** After the last letter: how long until the arrow shows. */
-const READY_AFTER = 600;
+const READY_AFTER = 300;
 
-export const OpeningScene: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
+export const OpeningScene: React.FC<{ onReady?: () => void; onStart?: () => void }> = ({ onReady, onStart }) => {
   const { t } = useLanguage();
   const [titleLead, titleLast] = splitLastWord(t.hero.title);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -148,7 +149,7 @@ export const OpeningScene: React.FC<{ onReady?: () => void }> = ({ onReady }) =>
       { text: title, cps: CPS.title },
       ...pitchLines.map((text) => ({ text, cps: CPS.pitch })),
     ],
-    260,
+    90,
     0,
   );
 
@@ -259,10 +260,27 @@ export const OpeningScene: React.FC<{ onReady?: () => void }> = ({ onReady }) =>
               accentClass="text-gold"
               className="block font-display text-4xl leading-[0.95] tracking-tight sm:text-5xl lg:text-6xl"
             />
-            <div className="mt-6 max-w-md text-base leading-relaxed text-bone/75 [text-wrap:pretty]">
+            <div className="mt-6 max-w-md text-base leading-relaxed text-bone/85 [text-wrap:pretty]">
               {pitchLines.map((line, i) => (
                 <Typed key={i} as="span" active={typing} skip={skipped} delay={plan.starts[2 + i]} cps={CPS.pitch} text={line} className="block" />
               ))}
+            </div>
+            {/* the arrow alone left the visitor guessing: the way in, said in words */}
+            <div
+              style={{ transition: 'opacity 600ms ease' }}
+              className={`mt-8 flex flex-wrap items-center gap-3 ${skipped ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+            >
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onStart?.();
+                }}
+                className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-xs uppercase tracking-[0.2em] text-dark transition hover:bg-gold/90"
+              >
+                {t.walk.start}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>

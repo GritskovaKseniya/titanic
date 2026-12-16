@@ -19,7 +19,7 @@ import { SkipButton, Typed, typingPlan } from './Typed';
  * going down before a film.
  */
 
-const CPS = { eyebrow: 40, title: 20, lead: 36, body: 40 };
+const CPS = { eyebrow: 95, title: 44, lead: 90, body: 100 };
 
 export const AerialScene: React.FC<{ onTrailer: (video: string, title: string) => void }> = ({ onTrailer }) => {
   const { t } = useLanguage();
@@ -146,8 +146,8 @@ export const AerialScene: React.FC<{ onTrailer: (video: string, title: string) =
             accentClass="text-gold"
             className="block font-display text-4xl leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl"
           />
-          <Typed as="p" active={here} skip={skipped} delay={plan.starts[2]} cps={CPS.lead} text={a.lead} className="mt-6 block max-w-md text-base leading-relaxed text-bone/85 [text-wrap:pretty]" />
-          <Typed as="p" active={here} skip={skipped} delay={plan.starts[3]} cps={CPS.body} text={a.body} className="mt-4 hidden max-w-md text-sm leading-relaxed text-bone/60 [text-wrap:pretty] sm:block" />
+          <Typed as="p" active={here} skip={skipped} delay={plan.starts[2]} cps={CPS.lead} text={a.lead} className="mt-6 block max-w-md text-base leading-relaxed text-bone/90 [text-wrap:pretty]" />
+          <Typed as="p" active={here} skip={skipped} delay={plan.starts[3]} cps={CPS.body} text={a.body} className="mt-4 hidden max-w-md text-sm leading-relaxed text-bone/80 [text-wrap:pretty] sm:block" />
         </div>
       </div>
 
@@ -174,11 +174,11 @@ export const AerialScene: React.FC<{ onTrailer: (video: string, title: string) =
           >
             <span className="absolute inset-3 animate-ping rounded-full border border-gold/60 [animation-duration:2.4s] motion-reduce:animate-none" />
             <span className="absolute inset-3 animate-ping rounded-full border border-bone/40 [animation-delay:1.2s] [animation-duration:2.4s] motion-reduce:animate-none" />
-            <span className="relative flex h-[4.5rem] w-[4.5rem] animate-[orb-pulse_2.4s_ease-in-out_infinite] items-center justify-center rounded-full border border-gold/70 bg-dark/45 backdrop-blur-sm transition duration-500 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold/20 group-focus-visible:scale-110 group-focus-visible:border-gold motion-reduce:animate-none">
-              <Play size={24} strokeWidth={1.5} className="ml-0.5 fill-gold/80 text-gold transition duration-500 group-hover:fill-gold" />
+            <span className="relative flex h-[4.5rem] w-[4.5rem] animate-[orb-pulse_2.4s_ease-in-out_infinite] items-center justify-center rounded-full border-2 border-gold/90 bg-dark/70 shadow-[0_0_28px_rgba(212,164,85,.35)] backdrop-blur-sm transition duration-500 group-hover:scale-110 group-hover:border-gold group-hover:bg-gold/20 group-focus-visible:scale-110 group-focus-visible:border-gold motion-reduce:animate-none">
+              <Play size={26} strokeWidth={1.5} className="ml-0.5 fill-gold text-gold transition duration-500 group-hover:fill-gold" />
             </span>
-            {/* shown on touch */}
-            <span className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap text-[11px] uppercase tracking-[0.3em] text-bone opacity-0 transition duration-300 [text-shadow:0_1px_8px_rgba(0,0,0,.9)] group-hover:opacity-100 group-focus-visible:opacity-100">
+            {/* a button on a dark sea has to say what it is without being touched first */}
+            <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap text-[11px] uppercase tracking-[0.3em] text-bone/85 transition duration-300 [text-shadow:0_1px_8px_rgba(0,0,0,.9)] group-hover:text-gold group-focus-visible:text-gold">
               {a.trailer}
             </span>
           </button>

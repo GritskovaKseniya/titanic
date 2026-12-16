@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useEpisodes } from '../../data/episodes';
 import { useTeam } from '../../data/team';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { WALK_PLACES, CREW_PLACE } from '../../data/walkPlaces';
+import { WALK_PLACES, CREW_PLACE, placeName, placeTime } from '../../data/walkPlaces';
 import { resolveImageSrc } from '../../utils/publicUrl';
 import { movingUp } from '../../utils/walkDirection';
 import { buildVimeoEmbed } from '../../utils/video';
@@ -15,6 +15,7 @@ import { OpeningScene } from './OpeningScene';
 import { AerialScene } from './AerialScene';
 import { Station } from './Station';
 import { ShipMap, jumpToMap, mapScrollTop } from './ShipMap';
+import { ChapterSheet, RouteRail, type Stop } from './WalkNav';
 
 const SCENES = ['walk-aerial', 'walk-map', ...WALK_PLACES.map((p) => `walk-episode-${p.episode}`), 'walk-crew'];
 
@@ -436,6 +437,176 @@ export const VoyageScene: React.FC = () => {
     throughDark(() => jumpToMap(i >= 0 ? i : current === null ? null : 0));
   }, [current]);
 
+  const names = useMemo(() => Object.fromEntries(episodes.map((e) => [e.number, e.title[language]])), [episodes, language]);
+
+  // The route: every stop on the walk, in order, each one a way straight to it.
+  // The rail along the foot names where the visitor stands and what is either
+  // side of it; the chapter sheet lays the whole thing out at once.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setSheetOpen(true);
+    window.addEventListener('walk:chapters', open);
+    return () => window.removeEventListener('walk:chapters', open);
+  }, []);
+  // the player and the sheet never share the screen
+  useEffect(() => {
+    if (playing || codeFor !== null) setSheetOpen(false);
+  }, [playing, codeFor]);
+
+  const stops: Stop[] = useMemo(() => {
+    const w = t.walk;
+    const nm = names;
+    const jump = (id: string) =>
+      throughDark(() => {
+        const el = document.getElementById(id);
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+      });
+    const aerialOnScreen = () => {
+      const r = document.getElementById('walk-aerial')?.getBoundingClientRect();
+      return !!r && r.top > -window.innerHeight * 0.5 && r.top < window.innerHeight * 0.5;
+    };
+    return [
+      {
+        key: 'cover',
+        kind: 'cover',
+        label: w.stops.cover,
+        title: t.hero.title,
+        sub: t.hero.subline,
+        thumb: resolveImageSrc('walk/layers/ship.webp'),
+        go: () => (aerialOnScreen() ? aerialToOpening() : throughDark(() => window.scrollTo({ top: 0, behavior: 'instant' }))),
+      },
+      {
+        key: 'trailer',
+        kind: 'trailer',
+        label: w.stops.trailer,
+        title: w.aerial.trailer,
+        sub: w.aerial.eyebrow,
+        thumb: resolveImageSrc('walk/layers/ship_f4.webp'),
+        go: () => (window.scrollY < openingSpan() - 2 ? openingToAerial() : jump('walk-aerial')),
+      },
+      {
+        key: 'ship',
+        kind: 'ship',
+        label: w.stops.ship,
+        title: w.mapTitle,
+        sub: w.chooseWhere,
+        thumb: resolveImageSrc('walk/layers/blueprint.webp'),
+        go: () => (aerialOnScreen() ? zoomIntoMap() : throughDark(() => jumpToMap(null))),
+      },
+      ...WALK_PLACES.map(
+        (p): Stop => ({
+          key: `ep-${p.episode}`,
+          kind: 'episode',
+          episode: p.episode,
+          label: nm[p.episode] ?? placeName(p, w),
+          title: nm[p.episode] ?? placeName(p, w),
+          sub: `${placeTime(p, w)} · ${placeName(p, w)}`,
+          thumb: resolveImageSrc(`walk/places/${p.id}.webp`),
+          go: () => goTo(p.episode),
+        }),
+      ),
+      {
+        key: 'crew',
+        kind: 'crew',
+        label: t.details.heading,
+        title: t.details.heading,
+        sub: w.crewWhere,
+        thumb: resolveImageSrc(`walk/places/${CREW_PLACE.id}.webp`),
+        go: goToCrew,
+      },
+    ];
+  }, [t, names, goTo, goToCrew]);
+
+  const atKey = onOpening ? 'cover' : onAerial ? 'trailer' : onMap ? 'ship' : current !== null ? `ep-${current}` : 'crew';
+  const at = stops.findIndex((s) => s.key === atKey);
+
+  // The address bar follows the walk: every stop has a link, so one can be sent
+  // to somebody, kept in a tab, or returned to after a reload. The stop asked
+  // for is read while the page is still being built, before the first stop is
+  // written over it.
+  const asked = useRef(typeof window === 'undefined' ? '' : window.location.hash.slice(1));
+  const landed = useRef(false);
+  useEffect(() => {
+    if (!landed.current) return;
+    const want = `#${atKey}`;
+    if (window.location.hash !== want) window.history.replaceState(null, '', want);
+  }, [atKey]);
+  // a link that arrives with a stop in it opens there, without the walk down to it
+  useEffect(() => {
+    const key = asked.current;
+    const done = () => {
+      landed.current = true;
+    };
+    if (!key || key === 'cover') {
+      done();
+      return;
+    }
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    const id =
+      key === 'trailer' ? 'walk-aerial' : key === 'ship' ? 'walk-map' : key === 'crew' ? 'walk-crew' : `walk-episode-${key.replace('ep-', '')}`;
+    // the rooms arrive with the episodes, which come over the network: keep
+    // aiming until the one asked for is there and the page has stopped growing
+    let tries = 0;
+    let settled = 0;
+    const aim = () => {
+      const el = document.getElementById(id);
+      if (el) {
+        const span = Math.max(0, el.offsetHeight - window.innerHeight);
+        const into = id.startsWith('walk-episode') ? 0.3 : id === 'walk-map' ? 0.5 : 0;
+        const top = Math.round(el.getBoundingClientRect().top + window.scrollY + into * span);
+        if (Math.abs(top - window.scrollY) > 2) window.scrollTo({ top, behavior: 'instant' });
+        else settled++;
+      }
+      if (++tries > 60 || settled > 3) {
+        window.clearInterval(timer);
+        done();
+      }
+    };
+    const timer = window.setInterval(aim, 80);
+    aim();
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // the address bar is a way in as well as a record: typing a stop into it, or
+  // the browser's own Back, moves the walk there
+  const route = useRef({ stops, atKey });
+  route.current = { stops, atKey };
+  useEffect(() => {
+    const onHash = () => {
+      const key = window.location.hash.slice(1);
+      const { stops: st, atKey: now } = route.current;
+      if (!key || key === now) return;
+      st.find((s) => s.key === key)?.go();
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // the arrow keys walk the route: one stop back, one stop on
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || blockRef.current || sheetOpen) return;
+      const el = document.activeElement;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || (el as HTMLElement).isContentEditable)) return;
+      const i = stops.findIndex((s) => s.key === atKey);
+      if (i < 0) return;
+      if (e.key === 'ArrowRight' && i < stops.length - 1) {
+        e.preventDefault();
+        stops[i + 1].go();
+      } else if (e.key === 'ArrowLeft' && i > 0) {
+        e.preventDefault();
+        stops[i - 1].go();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [stops, atKey, sheetOpen]);
+  // which stops have been walked, so the route can show what is still ahead
+  const [seen, setSeen] = useState<Set<string>>(() => new Set(['cover']));
+  useEffect(() => {
+    setSeen((s) => (s.has(atKey) ? s : new Set(s).add(atKey)));
+  }, [atKey]);
+
   const nextPlate = onOpening || onMap ? WALK_PLACES[0] : current === null ? undefined : WALK_PLACES.find((p) => p.episode === current + 1);
   const warmNext = onOpening
     ? undefined
@@ -445,7 +616,6 @@ export const VoyageScene: React.FC = () => {
         ? resolveImageSrc(`walk/places/${CREW_PLACE.id}.webp`)
         : undefined;
 
-  const names = useMemo(() => Object.fromEntries(episodes.map((e) => [e.number, e.title[language]])), [episodes, language]);
   const asking = episodes.find((e) => e.number === codeFor && e.lockedVideo);
   const labels = {
     trailer: t.hero.cta,
@@ -456,7 +626,7 @@ export const VoyageScene: React.FC = () => {
 
   return (
     <>
-      <OpeningScene onReady={() => setReady(true)} />
+      <OpeningScene onReady={() => setReady(true)} onStart={() => openingToAerial()} />
       <AerialScene onTrailer={(video, title) => setPlaying({ video, title })} />
 
       {/* the dark a jump across the whole walk goes through */}
@@ -481,6 +651,7 @@ export const VoyageScene: React.FC = () => {
         const video = ep.vimeoId || unlocked[ep.number] || '';
         const embed = buildVimeoEmbed(video);
         const locked = !embed && !!ep.lockedVideo && !checking;
+        const after = stops[stops.findIndex((st) => st.key === `ep-${ep.number}`) + 1];
         return (
           <Station
             key={ep.number}
@@ -496,6 +667,7 @@ export const VoyageScene: React.FC = () => {
             labels={labels}
             onPlay={(v, title) => setPlaying({ video: v, title })}
             onAskCode={() => setCodeFor(ep.number)}
+            next={after && { label: after.label, go: after.go }}
           />
         );
       })}
@@ -534,7 +706,7 @@ export const VoyageScene: React.FC = () => {
             }
             (document.activeElement as HTMLElement | null)?.blur();
           }}
-          className="group fixed bottom-0 left-1/2 z-40 flex outline-none focus:outline-none -translate-x-1/2 animate-[fade-in-soft_900ms_ease-out_both] flex-col items-center gap-2"
+          className="group fixed bottom-12 left-1/2 z-40 flex outline-none focus:outline-none -translate-x-1/2 animate-[fade-in-soft_900ms_ease-out_both] flex-col items-center gap-2"
         >
           <span className="pointer-events-none whitespace-nowrap text-[11px] uppercase tracking-[0.3em] text-bone/80 opacity-0 transition duration-300 [text-shadow:0_1px_8px_rgba(0,0,0,.8)] group-hover:opacity-100 group-focus-visible:opacity-100">
             {t.walk.scroll}
@@ -552,12 +724,16 @@ export const VoyageScene: React.FC = () => {
           type="button"
           onClick={backToMap}
           aria-label={t.walk.backToMap}
-          className="group fixed bottom-7 left-6 z-40 inline-flex items-center gap-2 py-2 text-[11px] uppercase tracking-[0.3em] text-bone/60 transition hover:text-gold sm:left-10"
+          className="group fixed bottom-14 left-6 z-40 inline-flex items-center gap-2 py-2 text-[11px] uppercase tracking-[0.3em] text-bone/70 transition hover:text-gold md:hidden"
         >
           <MapIcon size={15} strokeWidth={1.25} />
           {t.walk.map}
         </button>
       )}
+
+      {/* where the visitor stands on the route, and the stop either side of it */}
+      {!blocked && <RouteRail stops={stops} at={at} seen={seen} onChapters={() => setSheetOpen(true)} />}
+      {sheetOpen && <ChapterSheet stops={stops} at={at} seen={seen} onClose={() => setSheetOpen(false)} />}
 
       {/* the next room's picture, drawn invisibly ahead of the visitor, so it is already painted when it scrolls in */}
       {warmNext && (

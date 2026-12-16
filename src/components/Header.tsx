@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Anchor, Globe, Menu, MessageSquareQuote, X } from 'lucide-react';
+import { Anchor, Globe, List, Menu, MessageSquareQuote, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGES } from '../i18n/translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -30,23 +30,39 @@ export const Header: React.FC<{ variant?: 'site' | 'walk' }> = ({ variant = 'sit
           <a
             href={`${base}walk`}
             aria-label="Back to the start"
-            className="pointer-events-auto group flex items-center justify-center w-11 h-11 transition-colors"
+            className="pointer-events-auto group flex items-center gap-2.5 pr-3 transition-colors"
           >
-            <Anchor className="w-5 h-5 text-accent drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] group-hover:text-goldBright transition-colors" />
+            <span className="flex h-11 w-11 items-center justify-center">
+              <Anchor className="w-5 h-5 text-accent drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] group-hover:text-goldBright transition-colors" />
+            </span>
+            {/* the anchor alone says nothing: the series is named beside it */}
+            <span className="hidden font-display text-sm tracking-tight text-bone/85 drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors group-hover:text-bone sm:block">
+              {t.hero.title}
+            </span>
           </a>
-          <div className="pointer-events-auto flex items-center">
+          <div className="pointer-events-auto flex items-center gap-1">
             {/* the heroes tell their stories themselves, in the first person */}
             <button
               type="button"
               onClick={() => setVoice(!voice)}
               aria-pressed={voice}
-              aria-label={t.walk.voice}
               title={t.walk.voice}
-              className={`flex h-11 w-11 items-center justify-center drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors ${
+              className={`flex h-11 items-center gap-2 px-3 drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors ${
                 voice ? 'text-accent' : 'text-bone/70 hover:text-bone'
               }`}
             >
-              <MessageSquareQuote className="h-5 w-5" strokeWidth={voice ? 2 : 1.75} />
+              <MessageSquareQuote className="h-5 w-5 shrink-0" strokeWidth={voice ? 2 : 1.75} />
+              <span className="hidden text-[11px] uppercase tracking-[0.2em] lg:block">{t.walk.voice}</span>
+            </button>
+            {/* the whole route, from anywhere on it */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('walk:chapters'))}
+              title={t.walk.chapters}
+              className="flex h-11 items-center gap-2 px-3 text-bone/70 drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors hover:text-accent"
+            >
+              <List className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+              <span className="hidden text-[11px] uppercase tracking-[0.2em] sm:block">{t.walk.chapters}</span>
             </button>
             <LanguageSwitcher language={language} onChange={setLanguage} round />
           </div>

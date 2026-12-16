@@ -36,10 +36,10 @@ export function chunkText(text: string, max = 62): string[] {
 }
 
 /** Gap between one word and the next within a phrase, ms. */
-const WORD_STEP = 70;
+const WORD_STEP = 40;
 
 /** How long a phrase holds on screen before the next one, in ms. */
-const holdMs = (phrase: string, cps: number) => Math.max(450, (phrase.trim().length / cps) * 1000);
+const holdMs = (phrase: string, cps: number) => Math.max(200, (phrase.trim().length / cps) * 1000);
 
 export const Typed: React.FC<{
   text: string;
@@ -103,7 +103,7 @@ export const Typed: React.FC<{
                     className={`transition-opacity ease-out ${start >= a ? accentClass : ''}`}
                     style={{
                       opacity: on ? 1 : 0,
-                      transitionDuration: skip ? '150ms' : '650ms',
+                      transitionDuration: skip ? '150ms' : '420ms',
                       transitionDelay: `${delay}ms`,
                     }}
                   >

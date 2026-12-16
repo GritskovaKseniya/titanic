@@ -1,0 +1,233 @@
+import React, { useEffect } from 'react';
+import { Anchor, ArrowLeft, ArrowRight, Film, Map as MapIcon, X } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
+
+/**
+ * The way around the walk.
+ *
+ * The voyage is one long scroll, which tells a visitor what is happening now
+ * but never where they are in the whole, what comes next, or how to get back
+ * to something they have passed. Two pieces answer that, and nothing else:
+ *
+ *  - the route rail along the foot of the screen — every stop as a point on
+ *    one line, the current one named, the ones already walked filled in, and
+ *    the step before and after it named in words at either end;
+ *  - the chapter sheet behind the "Chapters" button, the whole route at once
+ *    with a picture, a place and a state for each stop.
+ */
+
+export interface Stop {
+  key: string;
+  kind: 'cover' | 'trailer' | 'ship' | 'episode' | 'crew';
+  /** The short name on the rail. */
+  label: string;
+  /** The full name in the chapter sheet. */
+  title: string;
+  /** Where and when, under the title. */
+  sub?: string;
+  episode?: number;
+  thumb?: string;
+  go: () => void;
+}
+
+const StopIcon: React.FC<{ kind: Stop['kind']; className?: string }> = ({ kind, className }) =>
+  kind === 'ship' ? (
+    <MapIcon className={className} strokeWidth={1.5} />
+  ) : kind === 'crew' ? (
+    <Anchor className={className} strokeWidth={1.5} />
+  ) : (
+    <Film className={className} strokeWidth={1.5} />
+  );
+
+/** The rail: one line with every stop on it, and the step either side of here in words. */
+export const RouteRail: React.FC<{
+  stops: Stop[];
+  at: number;
+  seen: Set<string>;
+  onChapters: () => void;
+}> = ({ stops, at, seen, onChapters }) => {
+  const { t } = useLanguage();
+  const w = t.walk;
+  const prev = at > 0 ? stops[at - 1] : null;
+  const next = at >= 0 && at < stops.length - 1 ? stops[at + 1] : null;
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 animate-[fade-in-soft_700ms_ease-out_both]">
+      <div className="h-16 bg-gradient-to-t from-dark/95 via-dark/70 to-transparent" />
+      <div className="relative -mt-12 flex items-center gap-4 px-5 pb-3 sm:px-8">
+        {/* the step before: named, so going back is never a guess */}
+        <div className="flex min-w-0 flex-1 justify-start">
+          {prev && (
+            <button
+              type="button"
+              onClick={prev.go}
+              className="pointer-events-auto group inline-flex min-w-0 items-center gap-2 py-2 text-left text-xs text-bone/70 transition hover:text-gold"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0 transition group-hover:-translate-x-0.5" />
+              <span className="truncate">
+                <span className="uppercase tracking-[0.2em] text-bone/45 group-hover:text-gold/70">{w.prev}: </span>
+                {prev.label}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* the route itself */}
+        <button
+          type="button"
+          onClick={onChapters}
+          aria-label={w.chapters}
+          className="pointer-events-auto hidden shrink-0 items-center gap-3 rounded-full border border-bone/10 bg-dark/60 px-4 py-2 backdrop-blur-sm transition hover:border-gold/40 md:flex"
+        >
+          <span className="text-[10px] uppercase tracking-[0.28em] text-bone/45">{w.route}</span>
+          {/* the stops strung on one line: the three before the stories, the ten, then the crew */}
+          <span className="relative flex items-center gap-[5px]">
+            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-bone/15" />
+            {stops.map((s, i) => {
+              const now = i === at;
+              const done = seen.has(s.key) && !now;
+              const grouped = i > 0 && stops[i - 1].kind !== s.kind && !(stops[i - 1].kind === 'cover' || s.kind === 'ship');
+              return (
+                <span
+                  key={s.key}
+                  title={s.label}
+                  className={`relative block rounded-full ring-2 ring-dark transition-all duration-300 ${grouped ? 'ml-2.5' : ''} ${
+                    now
+                      ? 'h-[7px] w-[7px] bg-gold shadow-[0_0_8px_rgba(212,164,85,.7)]'
+                      : done
+                        ? 'h-[5px] w-[5px] bg-bone/65'
+                        : 'h-[5px] w-[5px] bg-bone/30'
+                  }`}
+                />
+              );
+            })}
+          </span>
+          {/* how far along, in words and in figures */}
+          <span className="flex min-w-0 items-baseline gap-2">
+            <span className="shrink-0 font-mono text-[10px] tracking-[0.18em] text-bone/45">
+              {String(at + 1).padStart(2, '0')}/{stops.length}
+            </span>
+            <span className="max-w-[14rem] truncate text-xs text-bone/85">{at >= 0 ? stops[at]?.label : ''}</span>
+          </span>
+        </button>
+
+        {/* the step after: the end of a chapter is never a dead end */}
+        <div className="flex min-w-0 flex-1 justify-end">
+          {next && (
+            <button
+              type="button"
+              onClick={next.go}
+              className="pointer-events-auto group inline-flex min-w-0 items-center gap-2 py-2 text-right text-xs text-bone/70 transition hover:text-gold"
+            >
+              <span className="truncate">
+                <span className="uppercase tracking-[0.2em] text-bone/45 group-hover:text-gold/70">{w.next}: </span>
+                {next.label}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 transition group-hover:translate-x-0.5" />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** The whole route at once: a picture, a place and a state for every stop. */
+export const ChapterSheet: React.FC<{
+  stops: Stop[];
+  at: number;
+  seen: Set<string>;
+  onClose: () => void;
+}> = ({ stops, at, seen, onClose }) => {
+  const { t } = useLanguage();
+  const w = t.walk;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={w.chapters}
+      style={{ backgroundColor: 'rgba(5,9,14,.97)' }}
+      className="fixed inset-0 z-[70] animate-[fade-in-soft_280ms_ease-out_both] overflow-y-auto backdrop-blur-md"
+    >
+      <div className="mx-auto max-w-5xl px-6 py-14 sm:px-10">
+        <div className="flex items-start justify-between gap-6">
+          <div>
+            <p className="text-xs uppercase tracking-[0.42em] text-gold/80">{w.route}</p>
+            <h2 className="mt-2 font-display text-3xl tracking-tight">{w.chapters}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={w.skip}
+            className="-mr-2 flex h-11 w-11 items-center justify-center text-bone/60 transition hover:text-gold"
+          >
+            <X className="h-5 w-5" strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <ul className="mt-9 grid gap-2 sm:grid-cols-2">
+          {stops.map((s, i) => {
+            const now = i === at;
+            const done = seen.has(s.key) && !now;
+            return (
+              <li key={s.key}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    s.go();
+                  }}
+                  className={`group flex w-full items-center gap-4 rounded-lg border px-3 py-3 text-left transition ${
+                    now ? 'border-gold/50 bg-gold/[0.07]' : 'border-bone/10 hover:border-gold/35 hover:bg-bone/[0.03]'
+                  }`}
+                >
+                  <span className="relative h-14 w-20 shrink-0 overflow-hidden rounded bg-[#0e1822]">
+                    {s.thumb ? (
+                      <img
+                        src={s.thumb}
+                        alt=""
+                        aria-hidden
+                        draggable={false}
+                        className={`h-full w-full object-cover transition duration-500 ${done || now ? 'opacity-90' : 'opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0'}`}
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-bone/45">
+                        <StopIcon kind={s.kind} className="h-5 w-5" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] uppercase tracking-[0.28em] text-bone/45">
+                      {s.episode ? String(s.episode).padStart(2, '0') : '—'}
+                      {s.sub ? <span className="text-bone/35"> · {s.sub}</span> : null}
+                    </span>
+                    <span className="mt-1 block truncate text-[15px] text-bone/90">{s.title}</span>
+                    <span
+                      className={`mt-1 block text-[11px] uppercase tracking-[0.2em] ${
+                        now ? 'text-gold' : done ? 'text-bone/55' : 'text-bone/35'
+                      }`}
+                    >
+                      {now ? w.youAreHere : done ? w.seen : w.unseen}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* the words are written, the pictures rebuilt: said once, plainly, where the whole route is listed */}
+        <p className="mt-10 max-w-2xl text-[12px] leading-relaxed text-bone/55">{w.dramatised}</p>
+      </div>
+    </div>
+  );
+};
