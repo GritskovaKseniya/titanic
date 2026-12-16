@@ -15,7 +15,7 @@ import { AccessCodeDialog } from '../AccessCodeDialog';
 import { OpeningScene } from './OpeningScene';
 import { AerialScene } from './AerialScene';
 import { Station } from './Station';
-import { ShipMap, jumpToMap, mapScrollTop } from './ShipMap';
+import { ShipMap, PINS, TEAM_PIN, jumpToMap, mapScrollTop } from './ShipMap';
 import { ChapterSheet, RouteRail, type Stop } from './WalkNav';
 
 const SCENES = ['walk-aerial', 'walk-map', ...WALK_PLACES.map((p) => `walk-episode-${p.episode}`), 'walk-crew'];
@@ -474,6 +474,8 @@ export const VoyageScene: React.FC = () => {
         title: t.hero.title,
         sub: t.hero.subline,
         thumb: resolveImageSrc('walk/layers/ship.webp'),
+        time: w.startDate,
+        flood: 0,
         go: () => (aerialOnScreen() ? aerialToOpening() : throughDark(() => window.scrollTo({ top: 0, behavior: 'instant' }))),
       },
       {
@@ -483,6 +485,8 @@ export const VoyageScene: React.FC = () => {
         title: w.aerial.trailer,
         sub: w.aerial.eyebrow,
         thumb: resolveImageSrc('walk/layers/ship_f4.webp'),
+        time: w.startDate,
+        flood: 0,
         go: () => (window.scrollY < openingSpan() - 2 ? openingToAerial() : jump('walk-aerial')),
       },
       {
@@ -492,6 +496,8 @@ export const VoyageScene: React.FC = () => {
         title: w.mapTitle,
         sub: w.chooseWhere,
         thumb: resolveImageSrc('walk/layers/blueprint.webp'),
+        time: w.startPlace,
+        flood: 0,
         go: () => (aerialOnScreen() ? zoomIntoMap() : throughDark(() => jumpToMap(null))),
       },
       ...WALK_PLACES.map(
@@ -502,6 +508,9 @@ export const VoyageScene: React.FC = () => {
           label: nm[p.episode] ?? placeName(p, w),
           title: nm[p.episode] ?? placeName(p, w),
           sub: `${placeTime(p, w)} · ${placeName(p, w)}`,
+          time: placeTime(p, w),
+          flood: p.flood,
+          pin: PINS[p.id],
           thumb: resolveImageSrc(`walk/places/${p.id}.webp`),
           go: () => goTo(p.episode),
         }),
@@ -512,6 +521,9 @@ export const VoyageScene: React.FC = () => {
         label: t.details.heading,
         title: t.details.heading,
         sub: w.crewWhere,
+        time: w.crewWhere,
+        flood: 1,
+        pin: TEAM_PIN,
         thumb: resolveImageSrc(`walk/places/${CREW_PLACE.id}.webp`),
         go: goToCrew,
       },

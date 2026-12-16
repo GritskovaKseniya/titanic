@@ -24,7 +24,7 @@ import { movingUp } from '../../utils/walkDirection';
  */
 
 /** Where each room sits on the blueprint, in % of the drawing. Bow is to the right. */
-const PINS: Record<string, { x: number; y: number }> = {
+export const PINS: Record<string, { x: number; y: number }> = {
   bridge: { x: 72, y: 52 },
   'writing-room': { x: 36, y: 57 },
   'crew-corridor': { x: 66, y: 67 },
@@ -39,7 +39,7 @@ const PINS: Record<string, { x: number; y: number }> = {
 
 /** The order a block arrives in: its delay, in ms. */
 /** Where the crew's marker sits on the drawing, in % of it: the bow, where the anchor hangs. */
-const TEAM_PIN = { x: 87, y: 53 };
+export const TEAM_PIN = { x: 87, y: 53 };
 
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 

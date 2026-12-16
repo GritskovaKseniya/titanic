@@ -154,7 +154,7 @@ export const AerialScene: React.FC<{ onTrailer: (video: string, title: string) =
       {/* the button on the deck: it pulses, and says what it is when it is touched */}
       {hasTrailer && (
         <div
-          className="absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 sm:left-[56%] sm:top-1/2"
+          className="absolute left-1/2 top-[70%] -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 sm:top-1/2"
           style={{ opacity: shown ? 1 : 0, pointerEvents: shown ? 'auto' : 'none' }}
         >
           <button
@@ -187,7 +187,7 @@ export const AerialScene: React.FC<{ onTrailer: (video: string, title: string) =
 
       {/* the day the Titanic sailed */}
       <div
-        className="pointer-events-none absolute bottom-8 right-6 text-right transition-opacity duration-1000 sm:right-10"
+        className="pointer-events-none absolute bottom-20 right-6 text-right transition-opacity duration-1000 sm:right-10"
         style={{ opacity: shown && !lit ? 1 : 0 }}
       >
         <p className="text-[11px] uppercase tracking-[0.3em] text-bone/70 [text-shadow:0_1px_8px_rgba(0,0,0,.9)]">{t.walk.startPlace}</p>
