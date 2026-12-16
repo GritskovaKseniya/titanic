@@ -111,7 +111,7 @@ export const Typed: React.FC<{
                     className={`transition-opacity ease-out ${start >= a ? accentClass : ''}`}
                     style={{
                       opacity: on ? 1 : 0,
-                      transitionDuration: skip ? '150ms' : '420ms',
+                      transitionDuration: skip || !TYPING ? '120ms' : '420ms',
                       transitionDelay: `${delay}ms`,
                     }}
                   >

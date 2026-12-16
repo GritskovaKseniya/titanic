@@ -496,7 +496,7 @@ export const VoyageScene: React.FC = () => {
         title: w.mapTitle,
         sub: w.chooseWhere,
         thumb: resolveImageSrc('walk/layers/blueprint.webp'),
-        time: w.startPlace,
+        time: w.startDate,
         flood: 0,
         go: () => (aerialOnScreen() ? zoomIntoMap() : throughDark(() => jumpToMap(null))),
       },

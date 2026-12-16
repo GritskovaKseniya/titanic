@@ -73,7 +73,7 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** Reading speeds, characters a second. */
 const CPS = { subline: 110, title: 46, pitch: 140 };
 /** After the last letter: how long until the arrow shows. */
-const READY_AFTER = 300;
+const READY_AFTER = 150;
 
 export const OpeningScene: React.FC<{
   onReady?: () => void;
@@ -186,7 +186,7 @@ export const OpeningScene: React.FC<{
       return;
     }
     EVENTS.forEach((ev) => window.addEventListener(ev, skip, { passive: true }));
-    const START = 350; // a beat of just the picture before the first letter
+    const START = 0; // the words are there with the picture, not after it
     timers.push(window.setTimeout(() => setTyping(true), START));
     timers.push(window.setTimeout(() => finish(), START + plan.end + READY_AFTER));
     return () => {
