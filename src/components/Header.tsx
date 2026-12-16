@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Anchor, Globe, List, Menu, MessageSquareQuote, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LANGUAGES } from '../i18n/translations';
@@ -10,6 +10,13 @@ export const Header: React.FC<{ variant?: 'site' | 'walk' }> = ({ variant = 'sit
   const { t, language, setLanguage } = useLanguage();
   const [voice, setVoice] = useVoiceMode();
   const [menuOpen, setMenuOpen] = useState(false);
+  // where the walk stands, so the menu can mark it (the walk says so as it moves)
+  const [at, setAt] = useState('cover');
+  useEffect(() => {
+    const onAt = (e: Event) => setAt((e as CustomEvent<string>).detail);
+    window.addEventListener('walk:at', onAt);
+    return () => window.removeEventListener('walk:at', onAt);
+  }, []);
 
   // Absolute (base-prefixed) rather than bare "#episodes" anchors: this header
   // is also rendered on the standalone /reconstructions page, where a bare
@@ -41,6 +48,39 @@ export const Header: React.FC<{ variant?: 'site' | 'walk' }> = ({ variant = 'sit
             </span>
           </a>
           <div className="pointer-events-auto flex items-center gap-1">
+            {/* the four places on the walk that are not a passenger, each by name */}
+            <nav className="hidden items-center md:flex">
+              {[
+                { key: 'cover', label: t.walk.stops.cover },
+                { key: 'trailer', label: t.walk.stops.trailer },
+                { key: 'ship', label: t.walk.stops.ship },
+                { key: 'crew', label: t.walk.stops.crew },
+              ].map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('walk:go', { detail: item.key }))}
+                  aria-current={at === item.key ? 'page' : undefined}
+                  className={`flex h-11 items-center px-3 text-[11px] uppercase tracking-[0.2em] drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors hover:text-accent ${
+                    at === item.key ? 'text-accent' : 'text-bone/70'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+            {/* and the ten people, which are the chapters */}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event('walk:chapters'))}
+              title={t.walk.chapters}
+              className={`flex h-11 items-center gap-2 px-3 drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors hover:text-accent ${
+                at.startsWith('ep-') ? 'text-accent' : 'text-bone/70'
+              }`}
+            >
+              <List className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+              <span className="hidden text-[11px] uppercase tracking-[0.2em] sm:block">{t.walk.chapters}</span>
+            </button>
             {/* the heroes tell their stories themselves, in the first person */}
             <button
               type="button"
@@ -52,17 +92,7 @@ export const Header: React.FC<{ variant?: 'site' | 'walk' }> = ({ variant = 'sit
               }`}
             >
               <MessageSquareQuote className="h-5 w-5 shrink-0" strokeWidth={voice ? 2 : 1.75} />
-              <span className="hidden text-[11px] uppercase tracking-[0.2em] lg:block">{t.walk.voice}</span>
-            </button>
-            {/* the whole route, from anywhere on it */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event('walk:chapters'))}
-              title={t.walk.chapters}
-              className="flex h-11 items-center gap-2 px-3 text-bone/70 drop-shadow-[0_1px_6px_rgba(0,0,0,.7)] transition-colors hover:text-accent"
-            >
-              <List className="h-5 w-5 shrink-0" strokeWidth={1.75} />
-              <span className="hidden text-[11px] uppercase tracking-[0.2em] sm:block">{t.walk.chapters}</span>
+              <span className="hidden text-[11px] uppercase tracking-[0.2em] xl:block">{t.walk.voice}</span>
             </button>
             <LanguageSwitcher language={language} onChange={setLanguage} round />
           </div>

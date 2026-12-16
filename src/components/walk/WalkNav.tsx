@@ -260,7 +260,12 @@ export const RouteRail: React.FC<{
   );
 };
 
-/** The whole route at once: a picture, a place and a state for every stop. */
+/**
+ * The chapters: the ten people, each with the room they are in, the hour it is
+ * there and whether it has been visited. The four places that are not a
+ * passenger — the cover, the trailer, the ship and the crew — are the menu in
+ * the header, not chapters, and are not listed here.
+ */
 export const ChapterSheet: React.FC<{
   stops: Stop[];
   at: number;
@@ -269,6 +274,7 @@ export const ChapterSheet: React.FC<{
 }> = ({ stops, at, seen, onClose }) => {
   const { t } = useLanguage();
   const w = t.walk;
+  const chapters = stops.filter((s) => s.kind === 'episode');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -289,7 +295,7 @@ export const ChapterSheet: React.FC<{
       <div className="mx-auto max-w-5xl px-6 py-14 sm:px-10">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <p className="text-xs uppercase tracking-[0.42em] text-gold/80">{w.route}</p>
+            <p className="text-xs uppercase tracking-[0.42em] text-gold/80">{w.mapTitle}</p>
             <h2 className="mt-2 font-display text-3xl tracking-tight">{w.chapters}</h2>
           </div>
           <button
@@ -303,8 +309,8 @@ export const ChapterSheet: React.FC<{
         </div>
 
         <ul className="mt-9 grid gap-2 sm:grid-cols-2">
-          {stops.map((s, i) => {
-            const now = i === at;
+          {chapters.map((s) => {
+            const now = stops[at]?.key === s.key;
             const done = seen.has(s.key) && !now;
             return (
               <li key={s.key}>

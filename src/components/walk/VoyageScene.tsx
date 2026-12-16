@@ -593,6 +593,12 @@ export const VoyageScene: React.FC = () => {
   const route = useRef({ stops, atKey });
   route.current = { stops, atKey };
   useEffect(() => {
+    // the header's menu: the four places that are not a passenger
+    const onGo = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail;
+      route.current.stops.find((s) => s.key === key)?.go();
+    };
+    window.addEventListener('walk:go', onGo);
     const onHash = () => {
       const key = window.location.hash.slice(1);
       const { stops: st, atKey: now } = route.current;
@@ -600,7 +606,10 @@ export const VoyageScene: React.FC = () => {
       st.find((s) => s.key === key)?.go();
     };
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('walk:go', onGo);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, []);
 
   // the arrow keys walk the route: one stop back, one stop on
@@ -635,6 +644,8 @@ export const VoyageScene: React.FC = () => {
   // which stops have been walked, so the route can show what is still ahead
   const [seen, setSeen] = useState<Set<string>>(() => new Set(['cover']));
   useEffect(() => {
+    // the header's menu marks where the walk stands
+    window.dispatchEvent(new CustomEvent('walk:at', { detail: atKey }));
     setSeen((s) => (s.has(atKey) ? s : new Set(s).add(atKey)));
     try {
       window.localStorage.setItem('walk:at', atKey);
