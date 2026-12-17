@@ -571,12 +571,15 @@ export const VoyageScene: React.FC = () => {
     let settled = 0;
     const aim = () => {
       const el = document.getElementById(id);
+      // the crew is on the page from the first frame, the rooms before it are
+      // not: settling before they arrive leaves the aim short by their height
+      const whole = WALK_PLACES.every((p) => document.getElementById(`walk-episode-${p.episode}`));
       if (el) {
         const span = Math.max(0, el.offsetHeight - window.innerHeight);
         const into = id.startsWith('walk-episode') ? 0.3 : id === 'walk-map' ? 0.5 : 0;
         const top = Math.round(el.getBoundingClientRect().top + window.scrollY + into * span);
         if (Math.abs(top - window.scrollY) > 2) window.scrollTo({ top, behavior: 'instant' });
-        else settled++;
+        else if (whole) settled++;
       }
       if (++tries > 60 || settled > 3) {
         window.clearInterval(timer);
