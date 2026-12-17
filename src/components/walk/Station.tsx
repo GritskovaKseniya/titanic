@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Play, Lock } from 'lucide-react';
+import { ArrowRight, Play, Lock } from 'lucide-react';
 import { resolveImageSrc } from '../../utils/publicUrl';
 import { movingUp } from '../../utils/walkDirection';
 import { WalkPlace, placeName, placeTime } from '../../data/walkPlaces';
@@ -74,7 +74,7 @@ const WAVES: { d: ReturnType<typeof swell>; tint: [number, Rgb, number]; top: nu
 ];
 
 /** Reading speeds, characters a second. */
-const CPS = { line: 40, name: 22, body: 42 };
+const CPS = { line: 95, name: 46, body: 105 };
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** 0 at the edges of the station, 1 while it holds the frame. */
 const arrival = (p: number) => clamp01(p / 0.3) * clamp01((1 - p) / 0.25);
@@ -93,10 +93,12 @@ export interface StationProps {
   labels: { trailer: string; watch: string; soon: string; code: string };
   onPlay: (video: string, title: string) => void;
   onAskCode: () => void;
+  /** The stop after this one, named: the end of a room is a door, not a wall. */
+  next?: { label: string; go: () => void };
 }
 
 export const Station: React.FC<StationProps> = ({
-  place, number, name, role, description, posterUrl, video, trailer, locked, labels, onPlay, onAskCode,
+  place, number, name, role, description, posterUrl, video, trailer, locked, labels, onPlay, onAskCode, next,
 }) => {
   const { t, language } = useLanguage();
   const [voiceOn] = useVoiceMode();
@@ -494,9 +496,9 @@ export const Station: React.FC<StationProps> = ({
             className="w-full max-w-[32rem] px-8 sm:px-14 lg:px-20"
           >
             <Typed as="p" active={here} skip={skipped} delay={plan.starts[0]} cps={CPS.line} text={eyebrow} className="block text-xs uppercase tracking-[0.42em] text-gold/80" />
-            <Typed as="p" active={here} skip={skipped} delay={plan.starts[1]} cps={CPS.line} text={when} className="mt-1 block text-[11px] uppercase tracking-[0.3em] text-bone/40" />
+            <Typed as="p" active={here} skip={skipped} delay={plan.starts[1]} cps={CPS.line} text={when} className="mt-1 block text-[11px] uppercase tracking-[0.3em] text-bone/60" />
             <Typed as="h2" active={here} skip={skipped} delay={plan.starts[2]} cps={CPS.name} text={name} className="mt-3 block font-display text-3xl leading-[1.02] tracking-tight sm:text-4xl lg:text-5xl" />
-            <Typed as="p" active={here} skip={skipped} delay={plan.starts[3]} cps={CPS.line} text={role} className="mt-2 block text-sm uppercase tracking-[0.28em] text-bone/55" />
+            <Typed as="p" active={here} skip={skipped} delay={plan.starts[3]} cps={CPS.line} text={role} className="mt-2 block text-sm uppercase tracking-[0.28em] text-bone/75" />
             {/* the conversation scrolls inside its own window, so a long one never pushes the page out of the frame */}
             <div
               ref={dialogRef}
@@ -511,15 +513,15 @@ export const Station: React.FC<StationProps> = ({
               <div ref={dialogInnerRef}>
             {/* once the conversation is under way the greeting and each earlier answer stay, quieter */}
             {voice && history.length > 0 && (
-              <p className="mt-5 max-w-md text-[13px] leading-snug text-bone/45 [text-wrap:pretty]">{voice.greeting[language]}</p>
+              <p className="mt-5 max-w-md text-[13px] leading-snug text-bone/60 [text-wrap:pretty]">{voice.greeting[language]}</p>
             )}
             {voice &&
               earlier.map((i) => (
                 <div key={i} className="mt-3 max-w-md">
-                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm border border-gold/25 bg-gold/5 px-4 py-2 text-[13px] text-gold/60">
+                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-bone/[0.07] px-4 py-2 text-[13px] text-bone/55">
                     {voice.asks[i]?.q[language]}
                   </p>
-                  <p className="mt-2 text-[13px] leading-snug text-bone/55 [text-wrap:pretty]">{voice.asks[i]?.a[language]}</p>
+                  <p className="mt-2 text-[13px] leading-snug text-bone/70 [text-wrap:pretty]">{voice.asks[i]?.a[language]}</p>
                 </div>
               ))}
             {/* the visitor's question, in gold, above the hero's answer */}
@@ -538,14 +540,16 @@ export const Station: React.FC<StationProps> = ({
               delay={asked === null ? plan.starts[4] : 0}
               cps={CPS.body}
               text={spoken ?? description}
-              className={`${question ? 'mt-2' : history.length ? 'mt-3' : 'mt-5'} block max-w-md text-[15px] leading-relaxed text-bone/75 [text-wrap:pretty]`}
+              className={`${question ? 'mt-2' : history.length ? 'mt-3' : 'mt-5'} block max-w-md text-[15px] leading-relaxed text-bone/90 [text-wrap:pretty]`}
             />
               </div>
             </div>
 
             <div data-here={String(actionsOn)} data-skip={String(skipped)} className="mt-7">
               {voice && history.length < voice.asks.length && (
-                <div className="reveal mb-5 flex max-w-md flex-wrap justify-end gap-2">
+                <div className="reveal mb-5 max-w-md">
+                  <p className="mb-2 text-right text-[10px] uppercase tracking-[0.28em] text-bone/50">{t.walk.ask}</p>
+                  <div className="flex flex-wrap justify-end gap-2">
                   {voice.asks.map((ask, i) => history.includes(i) ? null : (
                     <button
                       key={i}
@@ -560,7 +564,12 @@ export const Station: React.FC<StationProps> = ({
                       {ask.q[language]}
                     </button>
                   ))}
+                  </div>
                 </div>
+              )}
+              {/* the conversation has an end, and the end is a way on */}
+              {voice && history.length >= voice.asks.length && (
+                <p className="reveal mb-5 max-w-md text-right text-[12px] text-bone/60">{t.walk.talkDone}</p>
               )}
               <div className="reveal flex flex-wrap items-center gap-3">
               {trailer && (
@@ -589,9 +598,27 @@ export const Station: React.FC<StationProps> = ({
                   <Lock className="h-3.5 w-3.5" /> {labels.code}
                 </button>
               ) : (
-                <span className="text-xs uppercase tracking-[0.2em] text-bone/40">{labels.soon}</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-bone/55">{labels.soon}</span>
+              )}
+              {next && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    next.go();
+                  }}
+                  className="group inline-flex min-w-0 items-center gap-2 py-2 pl-1 text-xs text-bone/70 transition hover:text-gold"
+                >
+                  <span className="truncate">
+                    <span className="uppercase tracking-[0.2em] text-bone/50 group-hover:text-gold/70">{t.walk.next}: </span>
+                    {next.label}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition group-hover:translate-x-0.5" />
+                </button>
               )}
               </div>
+              {/* said in every room, where the words are: they are written, not recorded */}
+              <p className="reveal mt-5 max-w-md text-[11px] leading-snug text-bone/45">{t.walk.dramatised}</p>
             </div>
           </div>
         </div>

@@ -24,7 +24,7 @@ import { movingUp } from '../../utils/walkDirection';
  */
 
 /** Where each room sits on the blueprint, in % of the drawing. Bow is to the right. */
-const PINS: Record<string, { x: number; y: number }> = {
+export const PINS: Record<string, { x: number; y: number }> = {
   bridge: { x: 72, y: 52 },
   'writing-room': { x: 36, y: 57 },
   'crew-corridor': { x: 66, y: 67 },
@@ -39,7 +39,7 @@ const PINS: Record<string, { x: number; y: number }> = {
 
 /** The order a block arrives in: its delay, in ms. */
 /** Where the crew's marker sits on the drawing, in % of it: the bow, where the anchor hangs. */
-const TEAM_PIN = { x: 87, y: 53 };
+export const TEAM_PIN = { x: 87, y: 53 };
 
 const d = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties;
 
@@ -47,6 +47,18 @@ const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/**
+ * The flood, held at every berth: it climbs for the first part of each
+ * passenger's stretch and then stands still while that berth is lit, so the
+ * water never slides past the one the visitor is reading.
+ */
+function stepped(u: number, n: number): number {
+  const x = clamp(u) * n;
+  const i = Math.min(n - 1, Math.floor(x));
+  const rise = 0.55; // of each stretch spent climbing; the rest holds
+  return (i + Math.min(1, (x - i) / rise)) / n;
+}
 
 /** The stage holds the viewport for this many screens. */
 const TRACK = 3.4;
@@ -114,11 +126,14 @@ export const ShipMap: React.FC<{
         hullRef.current.style.transform = narrow ? `translate3d(${lerp(8, -58, easeOutCubic(range(p, 0.06, 0.94)))}%, 0, 0)` : '';
       }
       const u = range(p, ...WINDOW);
+      // the water rises between berths and holds at each one while it is lit:
+      // nobody has to race the tide to pick where to go
+      const uw = stepped(u, WALK_PLACES.length);
       if (waterRef.current) {
-        waterRef.current.style.height = `${6 + easeOutCubic(u) * 40}%`;
+        waterRef.current.style.height = `${6 + easeOutCubic(uw) * 40}%`;
       }
       // the key to the water line rides up with the water for a stretch, thinning out until it is gone
-      const water = 6 + easeOutCubic(u) * 40;
+      const water = 6 + easeOutCubic(uw) * 40;
       if (keyPosRef.current) keyPosRef.current.style.bottom = `${water}%`;
       // it evaporates in order, as on the hero scenes: the line first, then the words one after another
       {
@@ -143,7 +158,10 @@ export const ShipMap: React.FC<{
         reached = lit;
         const place = WALK_PLACES[clamp(lit - 1, 0, WALK_PLACES.length - 1)];
         if (readoutTime.current) readoutTime.current.textContent = lit > 0 ? placeTime(place, wordsRef.current) : wordsRef.current.startDate;
-        if (readoutName.current) readoutName.current.textContent = lit > 0 ? names[place.episode] ?? '' : wordsRef.current.startPlace;
+        // the name belongs to the card the pointer opens; down here it is the state of the ship
+        if (readoutName.current)
+          readoutName.current.textContent =
+            lit > 0 ? wordsRef.current.tide[Math.min(3, Math.floor((lit - 1) / 2.5))] : wordsRef.current.startPlace;
       }
     });
     let first = true;
@@ -286,7 +304,9 @@ export const ShipMap: React.FC<{
                   style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
                   aria-label={`${names[place.episode] ?? ''}, ${placeName(place, w)}, ${placeTime(place, w)}`}
                 >
-                  <span className="relative flex h-4 w-4 items-center justify-center transition-opacity duration-500 group-data-[lit=no]:opacity-35">
+                  <span className="relative flex h-4 w-4 items-center justify-center transition-opacity duration-500 group-data-[lit=no]:opacity-60">
+                    {/* the dot is small; what answers the pointer is not */}
+                    <span aria-hidden className="absolute left-1/2 top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full" />
                     {/* the heartbeat: slow and quiet until the night reaches this berth, then quick and gold */}
                     <span
                       aria-hidden
@@ -306,7 +326,8 @@ export const ShipMap: React.FC<{
                       {String(place.episode).padStart(2, '0')} · {placeTime(place, w)}
                     </span>
                     <span className="mt-0.5 block text-sm text-bone/80 group-data-[lit=yes]:text-bone">{names[place.episode]}</span>
-                    <span className="mt-0.5 block text-[11px] text-bone/55 group-data-[lit=yes]:text-bone/50">{placeName(place, w)}</span>
+                    <span className="mt-0.5 block text-[11px] text-bone/70 group-data-[lit=yes]:text-bone/65">{placeName(place, w)}</span>
+                    <span className="mt-1.5 block text-[10px] uppercase tracking-[0.2em] text-gold/85">{w.openStory} →</span>
                   </span>
                 </button>
               );
@@ -346,12 +367,12 @@ export const ShipMap: React.FC<{
           </div>
 
           {/* where the night stands, read off the drawing */}
-          <p className="reveal mt-7 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-bone/45" style={d(1700)}>
+          <p className="reveal mt-7 text-center font-mono text-[11px] uppercase tracking-[0.3em] text-bone/65" style={d(1700)}>
             <span ref={readoutTime}>{w.startDate}</span>
-            <span className="mx-3 text-bone/25">·</span>
-            <span ref={readoutName} className="text-bone/70">{w.startPlace}</span>
+            <span className="mx-3 text-bone/35">·</span>
+            <span ref={readoutName} className="text-bone/85">{w.startPlace}</span>
           </p>
-          <p className="reveal mt-3 text-center text-[11px] uppercase tracking-[0.3em] text-bone/35" style={d(1850)}>
+          <p className="reveal mt-3 text-center text-[11px] uppercase tracking-[0.3em] text-bone/55" style={d(1850)}>
             {w.pickBerth}
           </p>
         </div>
